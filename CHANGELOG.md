@@ -28,6 +28,8 @@ coco-ww-GB 版本 = <coco-ww 上游版本>.<修订位>
 - 源码仓库里这两个 bat 照常保留，方便开发排查；不打进发行包而已。
 - `stealth_run.ps1 -Restore` 的提示改为：原版方式用
   `python\pythonw.exe -X utf8 main.py`；回隐蔽模式用那个唯一的 bat。
+- 程序「关于」页的下载链接（`config.py` 的 `links.download`）改指本仓库 Releases，
+  避免用户点下载拿到没有隐蔽层的上游原版包。
 - README / 首次使用 / PACKAGE / DEVLOG 同步改口径（区分“源码保留”与“发行包剔除”）。
 
 **没改**：游戏逻辑、隐蔽层各层、`configs`、`main_debug.py`。

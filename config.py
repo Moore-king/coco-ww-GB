@@ -242,8 +242,9 @@ config = {
         'default': {
             'github': 'https://github.com/ok-oldking/ok-wuthering-waves',
             'workshop': 'https://github.com/wk321425/coco-ww-char-code',
-            # 「应用更新」出错 (比如运行环境变了只能整包更新) 时的下载按钮也指这里
-            'download': 'https://github.com/wk321425/coco-ww/releases/latest',
+            # 「应用更新」出错时的下载按钮：指向本 fork 的发行包（带隐蔽层），
+            # 不能指上游原版，否则用户点下载拿到的是没有隐蔽层的包。
+            'download': 'https://github.com/Moore-king/coco-ww-GB/releases/latest',
         },
     },
     'about': """
