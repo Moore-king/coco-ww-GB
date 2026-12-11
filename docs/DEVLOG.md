@@ -121,6 +121,22 @@ stealth_installed`。未提权手动跑时 `elevated` 为红，属预期；正�
 `-Restore`/重装后从补装源复制会把 `true` 带回来。OKWW 后来加 `sync_framework.py`
 就是为了卡住这种双份漂移；本项目是扁平结构、只有一份配置，不存在此问题。
 
+## v2.0.2.6 更新入口彻底关闭（2026-12-12）
+
+v2.0.2.5 只挡了 `MainWindow._startup_update_check`，但 `AboutTab.__init__` 在
+`pyappify.get_version_list` 可调用时会**主动创建 UpdateCard**，一进「关于」页就联网拉
+13 个上游版本，界面还有「检查更新 / 降级」。修复三处一起断：
+
+1. `MainWindow._startup_update_check` 置空（启动不查）；
+2. `UpdateCard.check_for_updates` 置空（卡片若存在也不联网）；
+3. `pyappify.get_version_list = None`（AboutTab 判断不可调用，不再创建整块）。
+
+实测日志：`AboutTab:runtime.get_version_list is unavailable; update controls are disabled`，
+启动后无任何 `runtime update:` / `UpdateCard:...` 记录。
+
+发布页问题：`publish_release.py` 改为优先读 `docs/release-notes/<tag>.md`，CHANGELOG 只留
+简要用户向记录；v1.5 补装源核查、误删 bat 等开发细节只写在本文件。
+
 ## 发布流程
 
 ```powershell

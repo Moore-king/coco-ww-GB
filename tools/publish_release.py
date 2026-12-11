@@ -87,6 +87,11 @@ def repo() -> str:
 
 
 def release_body(tag: str, slug: str = "") -> str:
+    # 优先用 docs/release-notes/<tag>.md（面向用户的干净版本）；
+    # 没有才退回 CHANGELOG 对应小节（开发细节多，不适合直接放发布页）。
+    note = ROOT / "docs" / "release-notes" / f"{tag}.md"
+    if note.is_file():
+        return note.read_text(encoding="utf-8").strip() + "\n\n" + RELEASE_TIPS.replace("{tag}", tag)
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     lines = text.splitlines()
     start = None

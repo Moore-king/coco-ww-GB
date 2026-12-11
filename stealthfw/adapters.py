@@ -447,30 +447,58 @@ def install_window_sweep() -> str:
 # 12. 关闭启动时的自动更新检查
 # --------------------------------------------------------------------------
 def patch_update_check() -> str:
-    """让启动那次自动联网查更新不再发生（手动点「检查更新」仍可用）。
+    """彻底关掉「应用更新」：启动不查、关于页也不再有检查/降级入口。
 
     coco-ww 走自己的在线更新后端：MainWindow 启动后调 ``_startup_update_check``
-    → ``UpdateCard.check_for_updates(automatic=True)`` → ``pyappify.get_version_list()``
-    联网拉版本。本项目是手动维护的 fork，不能让上游更新冲掉隐蔽层，因此把这次
-    自动检查置空。只替换运行时属性，不写文件、退出即失效。
+    → ``UpdateCard.check_for_updates`` → ``pyappify.get_version_list()`` 联网拉版本；
+    「关于」页构造时也会因为这个函数可调用而建一张更新卡片（进入页面就联网）。
+    本项目是手动维护的 fork，上游更新会把隐蔽层冲掉，所以三处一起断：
+
+    1. ``MainWindow._startup_update_check`` 置空（启动不查）；
+    2. ``UpdateCard.check_for_updates`` 置空（就算卡片被创建也不联网）；
+    3. ``pyappify.get_version_list`` 设为 ``None``（AboutTab 判断不可调用，直接不建卡片）。
+
+    全部是运行时替换，不写文件，退出即失效。代价是「关于」页没有手动更新入口——
+    fork 的更新方式本来就是手动下载整包。
     """
     try:
         from ok.ui.qt.MainWindow import MainWindow
     except Exception as error:  # pragma: no cover - 不同 ok 版本模块路径可能不同
         return f"skip({type(error).__name__})"
+
     current = getattr(MainWindow, "_startup_update_check", None)
-    if current is None:
-        return "no-method"
-    if getattr(current, "_sfw", False):
-        return "already"
+    if current is not None and not getattr(current, "_sfw", False):
+        def disabled(self):
+            logger.info("stealthfw: startup update check disabled")
+        disabled._sfw = True
+        disabled._sfw_original = current
+        MainWindow._startup_update_check = disabled
 
-    def disabled(self):
-        logger.info("stealthfw: startup update check disabled (manual check still available)")
+    # 卡片层的兜底：任何路径调用 check_for_updates 都不发请求。
+    try:
+        from ok.ui.qt.about.UpdateCard import UpdateCard
+        card_current = getattr(UpdateCard, "check_for_updates", None)
+        if card_current is not None and not getattr(card_current, "_sfw", False):
+            def no_check(self, automatic=False, *args, **kwargs):
+                logger.info("stealthfw: update check disabled (manual downloads only)")
+                return None
+            no_check._sfw = True
+            no_check._sfw_original = card_current
+            UpdateCard.check_for_updates = no_check
+    except Exception:
+        logger.debug("update card not patchable", exc_info=True)
 
-    disabled._sfw = True
-    disabled._sfw_original = current
-    MainWindow._startup_update_check = disabled
-    return "disabled"
+    # 让 AboutTab 认为在线版本接口不存在，从而不创建「应用更新」整块。
+    try:
+        import pyappify
+        original = getattr(pyappify, "get_version_list", None)
+        if callable(original):
+            pyappify._sfw_get_version_list_original = original
+            pyappify.get_version_list = None
+    except Exception:
+        logger.debug("pyappify not patchable", exc_info=True)
+
+    return "disabled(ui+startup)" if current is not None else "ui-only"
 
 
 # --------------------------------------------------------------------------
@@ -554,6 +582,20 @@ def uninstall() -> None:
         original = getattr(MainWindow._startup_update_check, "_sfw_original", None)
         if original is not None:
             MainWindow._startup_update_check = original
+    except Exception:
+        pass
+    try:
+        from ok.ui.qt.about.UpdateCard import UpdateCard
+        original = getattr(UpdateCard.check_for_updates, "_sfw_original", None)
+        if original is not None:
+            UpdateCard.check_for_updates = original
+    except Exception:
+        pass
+    try:
+        import pyappify
+        original = getattr(pyappify, "_sfw_get_version_list_original", None)
+        if original is not None and getattr(pyappify, "get_version_list", None) is None:
+            pyappify.get_version_list = original
     except Exception:
         pass
     _steps.clear()
