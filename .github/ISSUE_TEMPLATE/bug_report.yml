@@ -1,0 +1,59 @@
+name: 问题反馈
+description: 启动失败、按键没反应、窗口异常、任务卡住等
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前请先看包内 `首次使用.txt` 的「常见问题」，很多是管理员权限、杀软拦截或路径带中文导致的。
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本号
+      description: 主窗口标题最后一段，例如 v2.0.2.6
+      placeholder: v2.0.2.6
+    validations:
+      required: true
+
+  - type: dropdown
+    id: launch
+    attributes:
+      label: 启动方式
+      options:
+        - 启动 coco-ww (隐蔽模式).bat
+        - 源码运行（python main.py）
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 具体现象
+      description: 做了什么、期望怎样、实际怎样；窗口消失/黑窗报错请把最后几行贴上来
+      placeholder: |
+        1. 双击启动 bat，UAC 点是
+        2. 主窗口出现约 5 秒后自己关闭
+        3. 黑窗口最后一行是 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: 把 `logs\` 下最新的 `runtime-xxxx.log` 拖进来（可只贴报错附近几十行）
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 已排查
+      options:
+        - label: 已把整个文件夹加入杀毒软件排除项
+        - label: 安装路径是纯英文、没有空格
+        - label: 游戏和本程序都以管理员身份运行

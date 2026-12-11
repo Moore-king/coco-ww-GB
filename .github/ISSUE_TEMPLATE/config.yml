@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 下载最新版
+    url: https://github.com/Moore-king/coco-ww-GB/releases/latest
+    about: 只从 Releases 下载整包，不要用第三方转载
+  - name: 首次使用与常见问题
+    url: https://github.com/Moore-king/coco-ww-GB/blob/master/%E9%A6%96%E6%AC%A1%E4%BD%BF%E7%94%A8.txt
+    about: 启动、更新、还原、影子运行时位置都写在这里
+  - name: 上游 coco-ww
+    url: https://github.com/wk321425/coco-ww
+    about: 游戏功能本身的问题，也可以到上游仓库反馈

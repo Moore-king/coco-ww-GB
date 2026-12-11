@@ -1,11 +1,21 @@
 <div align="center">
-  <h1>coco-ww-GB</h1>
-  <p><b>coco-ww 的本地维护分支：上游原版功能 + stealthfw 隐蔽层</b></p>
+  <img src="docs/banner.png" width="100%" alt="coco-ww-GB"/>
   <p>
     <img alt="platform" src="https://img.shields.io/badge/platform-Windows-blue">
     <img alt="license" src="https://img.shields.io/badge/license-AGPL--3.0-green">
     <img alt="upstream" src="https://img.shields.io/badge/upstream-coco--ww%20v2.0.2-orange">
-    <img alt="version" src="https://img.shields.io/badge/version-v2.0.2.6-blueviolet">
+    <img alt="release" src="https://img.shields.io/github/v/release/Moore-king/coco-ww-GB?label=release">
+    <img alt="downloads" src="https://img.shields.io/github/downloads/Moore-king/coco-ww-GB/total?label=downloads">
+    <img alt="issues" src="https://img.shields.io/github/issues/Moore-king/coco-ww-GB">
+  </p>
+  <p>
+    <a href="https://github.com/Moore-king/coco-ww-GB/releases/latest"><b>下载最新版</b></a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/Moore-king/coco-ww-GB/issues">反馈问题</a>
+    &nbsp;·&nbsp;
+    <a href="CHANGELOG.md">更新日志</a>
+    &nbsp;·&nbsp;
+    <a href="首次使用.txt">首次使用</a>
   </p>
 </div>
 
@@ -19,6 +29,24 @@
 - **关闭了在线更新**：这是 fork，上游更新会把隐蔽层覆盖掉，只走手动整包。
 
 上游 coco-ww 是基于 [ok-ww](https://github.com/ok-oldking/ok-wuthering-waves) v3.8.0 裁剪的鸣潮自动战斗程序，框架是 [ok-script](https://ok-script.com)。它只做「自动战斗」和「刷 4C 声骸」；队伍工坊读 [coco-ww-char-code](https://github.com/wk321425/coco-ww-char-code)，**不需要装任何工坊插件**。
+
+## 能做什么
+
+- **自动战斗**：战斗页开关一开，识别到战斗就按轴切人放技能；也可以走到怪面前按 F 由程序接手。
+- **刷 4C 声骸**：自动传送、开打、领奖励、重复。
+- **队伍工坊**：在线浏览/导入社区配队，按角色改轴，同一支队伍可存多份代码。
+- **跑轴记录与复盘**：记录每局的切人、按键、读屏时间线，卡住或打慢了能回看。
+- **自动打本**：填角色和命座，给深塔/矩阵/海墟推荐配队并一键编队。
+
+这些功能全部来自上游 coco-ww，本仓库只负责隐蔽层和打包；功能建议请到上游反馈。
+
+## 运行环境
+
+- Windows 10 / 11，64 位；
+- 游戏 16:9 分辨率，最低 1280×720，建议 1920×1080 或 2560×1440；
+- 游戏和本程序都要**以管理员身份运行**（否则发不出按键）；
+- 安装路径用**纯英文、无空格**，不要放 OneDrive；
+- 发行包自带 Python 3.12，不用另外装。
 
 ## 与上游的区别
 
@@ -135,6 +163,13 @@ coco-ww-GB 版本 = <上游 coco-ww 版本>.<修订位>
 - 识图模板、角色头像等游戏素材版权归库洛游戏所有。
 
 完整组件来源与修改记录见 **[NOTICE.md](NOTICE.md)**，协议见 **[LICENSE.txt](LICENSE.txt)**。
+
+## 反馈与更新
+
+- **下载**：只在 [Releases](https://github.com/Moore-king/coco-ww-GB/releases) 发布整包；没有自动更新，也没有其他下载渠道。
+- **反馈问题**：[提 Issue](https://github.com/Moore-king/coco-ww-GB/issues/new/choose)，请附上：版本号（窗口标题最后一段）、复现步骤、`logs\` 下最新日志；任务报错再加跑轴记录导出的反馈包。
+- **更新日志**：[CHANGELOG.md](CHANGELOG.md)，每个版本改了什么、版本号怎么排都在里面。
+- **上游动向**：[wk321425/coco-ww](https://github.com/wk321425/coco-ww) 发新版后，本仓库按它的文件清单手动同步，不跟随自动更新。
 
 ## 免责声明
 
