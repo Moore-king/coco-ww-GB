@@ -32,13 +32,31 @@ TRACKED_BAD = (
     "configs/Notification.json", "configs/EndgameTab.json",
     "configs/custom_team_variants/",
 )
-# 发行包里绝不能出现的开发文件/本机文件
-ZIP_BAD = (
-    "/tests/", "/tools/", "/main_debug.py", "/docs/DEVLOG.md", "/docs/PACKAGE.md",
-    "/docs/KNOWN-ISSUES.md", "/docs/release-notes/", "/.github/", "/.git/",
-    "/.workbuddy/", "__pycache__", ".pyc", "/logs/", "/cache/", "/screenshots/",
-    "stealth_shadow.txt", "stealth_launch.cmd", "stealth_build.log",
-)
+# 发行包里绝不能出现的开发文件/本机文件（只按包根相对路径判断，
+# 避免把 python/Lib/site-packages 里第三方包自带的 tests/tools 当成违规）
+ZIP_BAD_TOP = ("tests/", "tools/", ".github/", ".git/", ".workbuddy/",
+               "docs/release-notes/")
+ZIP_BAD_EXACT = ("main_debug.py", "stealth_shadow.txt", "stealth_launch.cmd",
+                 "stealth_build.log", "docs/DEVLOG.md", "docs/PACKAGE.md",
+                 "docs/KNOWN-ISSUES.md")
+EMPTY_RUNTIME_DIRS = ("logs/", "cache/", "screenshots/")
+
+
+def package_leak(name: str) -> bool:
+    prefix = "coco-ww-GB/"
+    if not name.startswith(prefix):
+        return False
+    rel = name[len(prefix):]
+    if any(rel.startswith(part) for part in ZIP_BAD_TOP):
+        return True
+    if rel in ZIP_BAD_EXACT:
+        return True
+    if "__pycache__" in rel or rel.endswith(".pyc"):
+        return True
+    if any(rel.startswith(part) for part in EMPTY_RUNTIME_DIRS):
+        # 只允许顶层的空目录条目（以 / 结尾），不允许任何文件
+        return not rel.endswith("/")
+    return False
 PUBLIC_BAD_WORDS = ("stealthfw", "隐蔽层", "window_sweep", "补装源", "MCWW")
 
 results: list[tuple[bool, str, str]] = []
@@ -113,7 +131,7 @@ def main() -> int:
         check("根目录只有一个启动器", root_bats == ["coco-ww-GB/启动 coco-ww (隐蔽模式).bat"], str(root_bats))
         for need in ("首次使用.txt", "NOTICE.md", "LICENSE.txt", "config.py", "stealthfw/adapters.py"):
             check(f"含 {need}", f"coco-ww-GB/{need}" in names)
-        leaked = [n for n in names if any(k in n for k in ZIP_BAD)]
+        leaked = [n for n in names if package_leak(n)]
         check("包内无开发文件/本机文件", not leaked, ", ".join(leaked[:6]))
         data = json.loads(zf.read("coco-ww-GB/stealth.json"))
         check("包内 stealth.json 无 seed", data.get("seed") is None)
