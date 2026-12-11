@@ -24,6 +24,8 @@
 ``capture_jitter``    ``BaseCaptureMethod.get_frame`` 包一层计数            采集节拍过于规律
 ``window_sweep``      后台线程周期扫描自身窗口                               主窗/覆盖层标题与截屏排除
 ``update_check``      ``MainWindow._startup_update_check`` 置空              启动时的自动更新联网检查
+``dc_cleanup``        ``bitblt_utils.try_delete_dc`` 加超时兜底              退出时 DeleteDC 偶发卡死
+``telemetry``         ``openvino_telemetry..._send_func`` 置空               断网时退出卡在 urlopen
 ====================  ====================================================  ==========================
 """
 
@@ -55,6 +57,8 @@ _GATES = {
     "capture_jitter": "capture_jitter",
     "window_sweep": "window_sweep",
     "update_check": "update_check",
+    "dc_cleanup": "dc_cleanup",
+    "telemetry": "telemetry",
 }
 
 
@@ -72,6 +76,8 @@ def apply() -> str:
         ("capture_jitter", patch_capture_jitter),
         ("window_sweep", install_window_sweep),
         ("update_check", patch_update_check),
+        ("dc_cleanup", patch_dc_cleanup),
+        ("telemetry", patch_openvino_telemetry),
     ):
         gate = _GATES.get(name)
         if gate and not enabled(f"integrate.{gate}", True):
@@ -236,7 +242,24 @@ def _shadow_shortcut_kwargs() -> dict:
 def patch_shortcut() -> str:
     import pyappify
 
-    current = pyappify.create_shortcut
+    # coco-ww 自带的 pyappify 是精简版，没有 create_shortcut：程序里的
+    # shortcut_supported() 本来就会跳过，不会写 lnk。这里直接报告，不算失败。
+    current = getattr(pyappify, "create_shortcut", None)
+    if current is None:
+        return "not-supported"
+    if enabled("artifacts.disable_shortcuts", False):
+        # 启动入口只留「启动 coco-ww (隐蔽模式).bat」：不让程序每次启动往桌面/
+        # 开始菜单写 lnk（它按进程名命名，提权启动还会多出一个 "(Admin)" 副本）。
+        if getattr(current, "_sfw_disabled", False):
+            return "already-off"
+
+        def create_shortcut(*args, **kwargs):
+            return []
+
+        create_shortcut._sfw_disabled = True
+        create_shortcut._sfw_original = current
+        pyappify.create_shortcut = create_shortcut
+        return "disabled"
     if getattr(current, "_sfw", False):
         return "already"
     overrides = _shadow_shortcut_kwargs()
@@ -448,6 +471,63 @@ def patch_update_check() -> str:
     disabled._sfw_original = current
     MainWindow._startup_update_check = disabled
     return "disabled"
+
+
+# --------------------------------------------------------------------------
+# 13. DeleteDC 超时兜底（退出时偶发阻塞）
+# --------------------------------------------------------------------------
+def patch_dc_cleanup(timeout: float = 0.5) -> str:
+    """``bitblt_utils.try_delete_dc`` 直接调 ``dc.DeleteDC()``，Windows 偶发阻塞。
+
+    把调用丢进 daemon 线程并只等 ``timeout`` 秒：正常几微秒返回，卡住就放弃
+    （进程马上就结束，泄漏一个 DC 无实际影响）。只在清理路径调用，不在抓帧热路径。
+    """
+    from ok.device.capture_methods import bitblt_utils
+
+    current = getattr(bitblt_utils, "try_delete_dc", None)
+    if current is None:
+        return "missing"
+    if getattr(current, "_sfw", False):
+        return "already"
+
+    def try_delete_dc(dc, _original=current):
+        if dc is None:
+            return False
+        result = {}
+
+        def _work():
+            try:
+                result["ok"] = _original(dc)
+            except Exception:  # noqa: BLE001
+                result["ok"] = False
+
+        worker = threading.Thread(target=_work, name="dc-cleanup", daemon=True)
+        worker.start()
+        worker.join(timeout)
+        return bool(result.get("ok", False))
+
+    try_delete_dc._sfw = True
+    try_delete_dc._sfw_original = current
+    bitblt_utils.try_delete_dc = try_delete_dc
+    return f"timeout={timeout}s"
+
+
+# --------------------------------------------------------------------------
+# 14. 关闭 OpenVINO GA4 遥测（断网时退出卡在 urlopen）
+# --------------------------------------------------------------------------
+def patch_openvino_telemetry() -> str:
+    """``backend_ga4._send_func`` 是包里唯一出口，置空即可：不发数据、
+    不再阻塞退出时的线程池。顺带满足「关遥测」的设定。"""
+    if getattr(patch_openvino_telemetry, "_done", False):
+        return "already"
+    try:
+        from openvino_telemetry.backend import backend_ga4
+    except Exception as error:  # noqa: BLE001
+        return f"n/a({type(error).__name__})"
+
+    backend_ga4._send_func = lambda *args, **kwargs: None
+    patch_openvino_telemetry._done = True
+    return "ga4-off"
 
 
 def uninstall() -> None:

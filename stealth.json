@@ -47,7 +47,8 @@
     "disable_analytics": true,
     "disable_update": true,
     "scrub_shell_history": true,
-    "hidden_log_file": true
+    "hidden_log_file": true,
+    "disable_shortcuts": true
   },
   "integrate": {
     "input_backend": false,
@@ -55,13 +56,15 @@
     "logger": true,
     "log_page": true,
     "mutex_owner": true,
-    "shortcut": false,
+    "shortcut": true,
     "overlay_class": true,
     "analytics": true,
     "legacy_input": true,
     "capture_jitter": true,
     "window_sweep": false,
-    "update_check": true
+    "update_check": true,
+    "dc_cleanup": true,
+    "telemetry": true
   },
   "shadow": {
     "enabled": true,

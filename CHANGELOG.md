@@ -12,7 +12,32 @@ coco-ww-GB 版本 = <coco-ww 上游版本>.<修订位>
 - 上游版本不变、本项目又改了东西（修 bug、调开关、改文档）→ 修订位 +1，变成 `v2.0.2.1`、`v2.0.2.2`……
 - 修订位**只在本项目内**有意义，不表示任何上游改动。
 
-当前版本：**v2.0.2.2**（上游基线 coco-ww v2.0.2，2026-12-11）
+当前版本：**v2.0.2.3**（上游基线 coco-ww v2.0.2，2026-12-11）
+
+---
+
+## v2.0.2.3 — 2026-12-11
+
+按 OKWW-GB 历次踩坑逐条核对隐蔽层，补齐三个缺失补丁，并做好发布准备。原版代码仍一行未改。
+
+**补齐的补丁（都在 `stealthfw/adapters.py`，可单独关）**
+
+- **`dc_cleanup`**：`bitblt_utils.try_delete_dc` 直接调 `DeleteDC()`，Windows 偶发阻塞会导致退出卡死。改为 daemon 线程 + 0.5 秒超时，卡住就放弃（进程即将退出，泄漏一个 DC 无影响）。
+- **`telemetry`**：OpenVINO 的 GA4 遥测把 `urlopen` 丢进线程池且没设超时，断网时退出会一直等。置空 `backend_ga4._send_func`，顺带关掉遥测。
+- **`shortcut`**：禁用自动往桌面/开始菜单写 lnk。coco 的 pyappify 是精简版、没有 `create_shortcut`，补丁会优雅返回 `not-supported`；`artifacts.disable_shortcuts` 开关保留备用。
+
+**发布准备**
+
+- 新增 `tools/build_share_zip.py`：以 `git ls-files` 为白名单打包，剔除日志/缓存/截图/`__pycache__`/本机影子文件；`stealth.json` 去 seed，`Basic Options.json` 关闭自动快捷方式。
+- 新增 `tools/publish_release.py`：从 CHANGELOG 取发布说明，末尾自动附带「下载与使用 / 关于 `.sha256`」提示。
+- 新增 `首次使用.txt`（安装/启动/更新/还原/影子定位）、`NOTICE.md`（组件来源与许可证）、`docs/PACKAGE.md`、`docs/KNOWN-ISSUES.md`、`docs/DEVLOG.md`。
+- README：下载链接改指本仓库 Releases，补版本号规则，删掉「启动会弹更新提示」的旧说法，日志路径改为随机文件名。
+
+**实测（v2.0.2.2 → v2.0.2.3 前）**
+
+- 启动后主窗口稳定存在 2 分 20 秒（修复前 3~5 秒即被关掉）；关窗 0.4 秒完成，无卡死；日志无 ERROR/Traceback。
+- 断链 junction 构造测试：`repair` 自动重建为正确指向；连续两次 `repair` 幂等。
+- 自检 12 项，仅 `elevated` 在未提权时为红（预期）。
 
 ---
 

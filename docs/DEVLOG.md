@@ -1,0 +1,120 @@
+# coco-ww-GB 开发记录
+
+本文件是**开发记录**（技术细节、踩过的坑、每个开关的含义），不随发行包分发。
+面向使用者的说明在 `首次使用.txt`；版本历史在 `CHANGELOG.md`。
+
+当前集成版本：**v2.0.2.2**（上游基线 coco-ww v2.0.2，2026-12-11）
+
+---
+
+## 启动流程（当前）
+
+双击 `启动 coco-ww (隐蔽模式).bat`
+  ├─ 自动提权（游戏以管理员运行，注入按键必须是管理员）
+  ├─ 定位安装目录（根目录的 main.py / python / stealthfw 三件套）
+  ├─ `python -m stealthfw repair`：核对影子运行时，链接指错/断链当场改指
+  ├─ 检测面预检 12 项（selfcheck，唯一 `elevated` 在未提权时为红，属预期）
+  └─ 从影子宿主 `ShellHost.exe` 加载 `stealth_main.py` 启动
+
+参数：`-SkipCheck` 跳过预检；`-Yes` 有暴露项也启动；`-NoLaunch` 只部署+预检；
+`-Restore` 摘掉影子链接、回原版启动；`-Restore -Purge` 连隐蔽层代码一起删。
+
+## 目录结构（扁平）
+
+```
+coco-ww-GB\
+├── 启动 coco-ww (隐蔽模式).bat   ← 推荐入口（自提权）
+├── 启动 coco-ww.bat              ← 上游原版入口，不加载隐蔽层
+├── 首次使用.txt / NOTICE.md / CHANGELOG.md / README.md
+├── main.py / config.py / ok / src / i18n / assets / configs ...
+├── python\                       ← 自带 CPython 3.12 运行时（不进 git）
+├── stealthfw\                    ← 隐蔽层（唯一在跑的代码）
+├── stealth_main.py               ← 隐蔽层入口（install → configure → OK.start）
+├── stealth_run.ps1               ← 启动编排
+├── stealth.json                  ← 隐蔽层开关（本机 seed 用 skip-worktree 保护）
+└── tools\                        ← 打包 / 发布 / 压测工具
+```
+
+与 OKWW-GB 不同：coco-ww 是**扁平结构**，没有 `data/apps/ok-ww/working` 那一层，
+所以不存在「部署源与运行副本两份代码要同步」的问题（`sync_framework` 不需要）。
+
+---
+
+## 2026-12-11 隐蔽层全面适配（照 OKWW-GB 历次踩坑逐条核对）
+
+### 1. 窗口巡检（OKWW 已记录的坑，coco 漏移植）
+- 现象：主窗口 3~5 秒后自己消失、关不掉、最小化异常。
+- 根因：`stealth.json` 的 `integrate.window_sweep=true`，后台每 5 秒调
+  `win_guard.harden_own_windows()` 反复改窗口样式（WS_EX_TOOLWINDOW /
+  WDA_EXCLUDEFROMCAPTURE / 标题），干扰 Qt 窗口生命周期。
+- OKWW 的 `docs/DEVLOG.md` 早有记录并已关闭该开关；coco 从旧版移植时漏掉。
+- 修复：`window_sweep` 改 `false`。窗口标题伪装仍由 `configure()` 注入
+  `config.gui_title` 生效；其余隐蔽层不受影响。
+- 实测：启动后窗口稳定存在 2 分 20 秒（此前必死），关闭 0.4 秒完成。
+
+### 2. 自动更新（fork 不适合）
+- 链路：`MainWindow._start_background_checks()` → `_startup_update_check()` →
+  `AboutTab.check_for_updates(automatic=True)` → `UpdateCard` →
+  `pyappify.get_version_list()` 联网拉版本。
+- 两个问题：
+  1. 启动即联网检查，上游增量更新会覆盖 fork（版本号、后续适配文件）；
+  2. `shadow._launcher_env()` 只在存在 `app.json` 时才写
+     `PYAPPIFY_UPGRADEABLE=0`，而 coco 扁平结构没有 `app.json` → 该变量从未写入
+     （自检显示 `update:launcher(unset)`）。
+- 修复：
+  - `adapters.patch_update_check()` 把 `MainWindow._startup_update_check` 运行时置空
+    （手动点「检查更新」仍可用）；
+  - `shadow._launcher_env()` 无条件写 `PYAPPIFY_UPGRADEABLE=0`；
+  - 新增开关 `integrate.update_check`。
+- 注：`pyappify.REPO` 仍是上游 `wk321425/coco-ww`，未改；不动原版代码。
+
+### 3. 补齐 OKWW 验证过、coco 缺失的三个补丁
+| 补丁 | 作用 | coco 的实际情况 |
+|---|---|---|
+| `patch_dc_cleanup` | `bitblt_utils.try_delete_dc` 加 0.5s 超时 | coco 有同款函数，退出时确有阻塞风险 |
+| `patch_openvino_telemetry` | 置空 `backend_ga4._send_func` | coco 装了 openvino-telemetry 2025.2.0 |
+| shortcut 禁用 | 不自动写桌面/开始菜单 lnk | coco 的 pyappify 是精简版、无 `create_shortcut`，补丁优雅返回 `not-supported`；`disable_shortcuts` 开关保留 |
+
+### 4. 影子运行时（OKWW 修了三个 bug 才稳定，coco 已移植并复测）
+- `_junction`：`lexists` 判断存在性（断链也算存在）→ 先 `os.rmdir` 摘链接（只删
+  链接不删目标）→ mklink → symlink → copytree 逐级降级；
+- `_serves`：核对链接**实际指向**当前安装（realpath / 复制标记），避免搬家后
+  一声不响拉起旧副本；
+- `_decode_console`：mklink 报错按 oem→mbcs→utf-8 解码（中文系统是 GBK）；
+- `stealth_run.ps1`：`Invoke-FramePython` 临时把 EAP 调 Continue（PS 5.1 会把子进程
+  stderr 当终止错误）；就绪判断用 `[IO.File]::Exists` / `[IO.Directory]::Exists`
+  （`Test-Path` 对断链 junction 仍返回 True）。
+- 实测：构造指向不存在路径的断链 → `repair` 自动重建为正确 junction；连续两次
+  `repair` 全部 `exists`（幂等）；删掉 app 链接 → `repair` 自动重建。
+
+### 5. 日志与脱敏
+- `patch_logger` 把日志名改成随机 `runtime-xxxx.log`；`patch_log_page` 把界面
+  「日志」页指向同一个文件（否则页面永远空白）。实测补丁返回 `runtime-5188`，
+  与实际日志文件名一致。
+- `artifact_guard.sanitize` 在 `LogRecord.getMessage` 层把 `coco-ww` 等产品名替换为
+  `runtime`，并把用户目录替换成 `<home>`、安装目录替换成 `<app>`。日志里看到的
+  `runtime-GB` 是 `coco-ww-GB` 被脱敏后的结果，不是残留旧路径。
+
+### 6. 队伍工坊
+- coco-ww 原版自带工坊：`src/char/Workshop.py`（`WORKSHOP_REPO =
+  "wk321425/coco-ww-char-code"`）+ `src/gui/CharacterCodeTab.py`；
+- **未**安装 `Ryshcyn/ok-team-workshop`（OKWW 用的那套）。`grep -ri Ryshcyn` 为空。
+
+### 7. 自检（12 项）
+`pid / image_path / command_line / working_directory / environment / module_list /
+shadow_runtime / logger_scrub / anti_cheat_present / elevated / shadow_ready /
+stealth_installed`。未提权手动跑时 `elevated` 为红，属预期；正常从 bat 提权启动应为全绿。
+
+---
+
+## 发布流程
+
+```powershell
+python tools\build_share_zip.py            # → dist\coco-ww-GB_v<版本>_share.zip
+certutil -hashfile dist\coco-ww-GB_v<版本>_share.zip SHA256 > dist\coco-ww-GB_v<版本>_share.zip.sha256
+python tools\publish_release.py --insecure # 发布 Release（自动附下载/校验 tips）
+```
+
+打包口径：`git ls-files` 白名单 + `python/` 整目录；剔除 logs/cache/screenshots/
+`__pycache__`/`*.pyc`/`stealth_shadow.txt`/`stealth_launch.cmd`；`stealth.json` 去 seed；
+`Basic Options.json` 关掉自动快捷方式。详见 `docs/PACKAGE.md`。

@@ -39,3 +39,7 @@ stealth_build.log
 
 # 本机 seed 不入版本库: 每台机器首次启动自己派生一套中性名
 # (stealth.json 其余字段照常跟踪; 用 git update-index --skip-worktree 实现)
+
+# 发行包输出
+/dist/
+*.sha256
