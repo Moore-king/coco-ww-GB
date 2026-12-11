@@ -24,6 +24,8 @@
 ```
 coco-ww-GB\
 ├── 启动 coco-ww (隐蔽模式).bat   ← 唯一入口（自提权）
+├── 启动 coco-ww.bat              ← 原版入口（仅源码保留，发行包剔除）
+├── 调试启动(带控制台).bat        ← 排查用（仅源码保留，发行包剔除）
 ├── 首次使用.txt / NOTICE.md / CHANGELOG.md / README.md
 ├── main.py / config.py / ok / src / i18n / assets / configs ...
 ├── python\                       ← 自带 CPython 3.12 运行时（不进 git）
@@ -105,6 +107,19 @@ shadow_runtime / logger_scrub / anti_cheat_present / elevated / shadow_ready /
 stealth_installed`。未提权手动跑时 `elevated` 为红，属预期；正常从 bat 提权启动应为全绿。
 
 ---
+
+## 最初版 MCWW v1.5 核对（2026-12-12）
+
+用户提供的最初发行包 `MCWW.v1.5.zip` 里有两份 `stealth.json`：
+
+| 路径 | `window_sweep` |
+|---|---|
+| `ok-ww/data/apps/ok-ww/working/stealth.json`（实际运行） | `false` |
+| `stealth/files/data/apps/ok-ww/working/stealth.json`（补装源） | `true` |
+
+即：最初版的**运行配置已经关了窗口巡检**；漂移的是补装源副本（没同步），
+`-Restore`/重装后从补装源复制会把 `true` 带回来。OKWW 后来加 `sync_framework.py`
+就是为了卡住这种双份漂移；本项目是扁平结构、只有一份配置，不存在此问题。
 
 ## 发布流程
 

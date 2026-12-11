@@ -39,6 +39,9 @@ EXTRA_DIRS = ["python"]
 SKIP_NAMES = {
     ".gitignore", ".gitattributes",
     "stealth_shadow.txt", "stealth_launch.cmd", "stealth_build.log",
+    # 源码里保留，但不进发行包：防止使用者误点绕过隐蔽层 / 暴露调试控制台。
+    # 发行包根目录只留「启动 coco-ww (隐蔽模式).bat」一个入口。
+    "启动 coco-ww.bat", "调试启动(带控制台).bat",
 }
 SKIP_SUFFIX = {".pyc", ".pyo"}
 SKIP_DIRS = {".git", ".github", ".workbuddy", "dist", "tools", "__pycache__",

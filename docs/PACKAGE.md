@@ -10,7 +10,8 @@
 - `python/` 整个 CPython 3.12 运行时（约 590 MB，压缩后仍占大头）
 - 隐蔽层：`stealthfw/`、`stealth_main.py`、`stealth_run.ps1`、`stealth.json`、
   `启动 coco-ww (隐蔽模式).bat`
-- 调试入口 `main_debug.py`（只是脚本，不是可双击的启动器；包里唯一的 bat 是隐蔽模式那个）
+- 调试脚本 `main_debug.py`（只是脚本，不是可双击的启动器；包里根目录唯一的 bat 是隐蔽模式那个）
+- `启动 coco-ww.bat` 与 `调试启动(带控制台).bat` **不进包**（源码仓库保留），防止误点绕过隐蔽层或暴露调试控制台
 - 文档：`README.md`、`CHANGELOG.md`、`NOTICE.md`、`LICENSE.txt`、`首次使用.txt`
 
 ## 剔除
