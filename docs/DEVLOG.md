@@ -115,6 +115,10 @@ certutil -hashfile dist\coco-ww-GB_v<版本>_share.zip SHA256 > dist\coco-ww-GB_
 python tools\publish_release.py --insecure # 发布 Release（自动附下载/校验 tips）
 ```
 
+注意：上游 `.github/workflows/release.yml` 只监听 `main` 分支的 `config.py` 变化，本项目
+分支是 `master`，因此不会触发其自动发版（它发的是在线更新清单，与本 fork 的手动整包流程
+不兼容）。若以后把分支改成 `main`，先禁用这两个 workflow。
+
 打包口径：`git ls-files` 白名单 + `python/` 整目录；剔除 logs/cache/screenshots/
 `__pycache__`/`*.pyc`/`stealth_shadow.txt`/`stealth_launch.cmd`；`stealth.json` 去 seed；
 `Basic Options.json` 关掉自动快捷方式。详见 `docs/PACKAGE.md`。

@@ -19,7 +19,7 @@
 ![平台](https://img.shields.io/badge/platform-Windows-blue)
 ![协议](https://img.shields.io/badge/license-AGPL--3.0-green)
 ![上游](https://img.shields.io/badge/基于-coco--ww%20v2.0.2-orange)
-![版本](https://img.shields.io/badge/版本-v2.0.2.2-blueviolet)
+![版本](https://img.shields.io/badge/版本-v2.0.2.3-blueviolet)
 
 </div>
 
