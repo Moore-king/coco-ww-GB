@@ -60,7 +60,7 @@
     "analytics": true,
     "legacy_input": true,
     "capture_jitter": true,
-    "window_sweep": true
+    "window_sweep": false
   },
   "shadow": {
     "enabled": true,
