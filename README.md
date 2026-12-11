@@ -136,8 +136,9 @@ coco-ww-GB/
 ## 构建发行包
 
 ```powershell
-python tools\build_share_zip.py     # → dist\coco-ww-GB_v<版本>_share.zip
+python tools\build_share_zip.py      # → dist\coco-ww-GB_v<版本>_share.zip
 certutil -hashfile dist\coco-ww-GB_v<版本>_share.zip SHA256 > dist\coco-ww-GB_v<版本>_share.zip.sha256
+python tools\check_release_ready.py  # 发布前自检：版本/仓库/包/校验
 python tools\publish_release.py --insecure
 ```
 

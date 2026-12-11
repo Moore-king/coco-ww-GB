@@ -12,7 +12,28 @@ coco-ww-GB 版本 = <coco-ww 上游版本>.<修订位>
 - 上游版本不变、本项目又改了东西（修 bug、调开关、改文档）→ 修订位 +1，变成 `v2.0.2.1`、`v2.0.2.2`……
 - 修订位**只在本项目内**有意义，不表示任何上游改动。
 
-当前版本：**v2.0.2.6**（上游基线 coco-ww v2.0.2，2026-12-12）
+当前版本：**v2.0.2.7**（上游基线 coco-ww v2.0.2，2026-12-12）
+
+---
+
+## v2.0.2.7 — 2026-12-12
+
+整理仓库与发行包的边界，并加发布前自检。代码与游戏逻辑未改。
+
+**发行包**
+
+- 去掉 `tests/`、`main_debug.py`，以及开发文档（DEVLOG / PACKAGE / KNOWN-ISSUES / release-notes）；
+  包里只留运行必需、启动器、面向用户的文档（README / 首次使用 / NOTICE / CHANGELOG / LICENSE）。
+- 根目录仍然只有 `启动 coco-ww (隐蔽模式).bat` 一个入口；`stealth.json` 去 seed，
+  默认不建桌面/开始菜单快捷方式。
+
+**仓库**
+
+- 新增 `tools/check_release_ready.py`：发布前逐条检查工作区、版本一致性、仓库误跟踪、
+  包内文件、seed、校验值、发布说明用词，任何一条不过就非 0 退出。
+- 删除上游的 `.github/workflows/release.yml`（它会在 `main` 分支按 `config.py` 版本自动发
+  Release，与本 fork 的手动整包流程冲突）；保留 `test.yml` 作为 PR 测试。
+- `docs/PACKAGE.md` 改为「仓库收录 / 发行包收录」两套清单，明确哪些文件只进仓库、哪些进包。
 
 ---
 

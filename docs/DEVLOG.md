@@ -137,6 +137,18 @@ v2.0.2.5 只挡了 `MainWindow._startup_update_check`，但 `AboutTab.__init__` 
 发布页问题：`publish_release.py` 改为优先读 `docs/release-notes/<tag>.md`，CHANGELOG 只留
 简要用户向记录；v1.5 补装源核查、误删 bat 等开发细节只写在本文件。
 
+## v2.0.2.7 仓库/发行包边界（2026-12-12）
+
+- 包内移除 `tests/`（676 个条目）、`main_debug.py` 与开发文档（DEVLOG/PACKAGE/KNOWN-ISSUES/
+  release-notes）。原则：**只放运行必需 + 面向用户文档**。用户文档 = README / 首次使用 /
+  NOTICE / CHANGELOG / LICENSE。
+- 删除 `.github/workflows/release.yml`：它监听 `main` 分支且在 `workflow_dispatch` 下也能手动
+  触发，会给 fork 发只有 `update-manifest.json` 的 Release，与手动整包流程冲突。保留
+  `test.yml`（PR 测试）。
+- 新增 `tools/check_release_ready.py`，7 组检查（工作区、版本三处一致、仓库误跟踪、包存在与
+  校验、包内必需项、包内禁止项、发布说明用词），不过即非 0 退出。
+- `docs/PACKAGE.md` 改为两套清单：仓库收录/不收录、发行包收录/剔除，并写明白名单机制。
+
 ## 发布流程
 
 ```powershell

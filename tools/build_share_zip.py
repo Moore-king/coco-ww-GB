@@ -44,10 +44,14 @@ SKIP_NAMES = {
     "启动 coco-ww.bat", "调试启动(带控制台).bat",
     # 开发文档与发布说明不随包分发（README/首次使用/NOTICE 才面向用户）
     "DEVLOG.md", "PACKAGE.md", "KNOWN-ISSUES.md",
+    # 开发用入口，不面向使用者
+    "main_debug.py",
 }
 SKIP_SUFFIX = {".pyc", ".pyo"}
 SKIP_DIRS = {".git", ".github", ".workbuddy", "dist", "tools", "__pycache__",
-             "logs", "cache", "screenshots", "release-notes"}
+             "logs", "cache", "screenshots", "release-notes",
+             # 开发用，不面向使用者
+             "tests"}
 
 EMPTY_DIRS = ["logs", "screenshots", "cache"]
 
