@@ -12,7 +12,23 @@ coco-ww-GB 版本 = <coco-ww 上游版本>.<修订位>
 - 上游版本不变、本项目又改了东西（修 bug、调开关、改文档）→ 修订位 +1，变成 `v2.0.2.1`、`v2.0.2.2`……
 - 修订位**只在本项目内**有意义，不表示任何上游改动。
 
-当前版本：**v2.0.2.1**（上游基线 coco-ww v2.0.2，2026-12-11）
+当前版本：**v2.0.2.2**（上游基线 coco-ww v2.0.2，2026-12-11）
+
+---
+
+## v2.0.2.2 — 2026-12-11
+
+关闭自动更新，避免上游更新冲掉隐蔽层与 fork 身份；不影响任何原版功能。
+
+**问题**：coco-ww 走自己的在线更新后端，启动时 `MainWindow._startup_update_check()` 会联网拉版本列表并提示升级。本项目是手动维护的 fork，上游增量更新不带隐蔽层、会覆盖 `stealthfw/` 与本地改动。另外 `shadow.py` 的 `_launcher_env()` 在没有 `app.json` 时（coco-ww 扁平结构就没有）提前 return，导致关更新的 `PYAPPIFY_UPGRADEABLE=0` 一直没写进启动器（自检显示 `launcher(unset)`）。
+
+**改动**（全部在隐蔽层，原版代码一行未动）：
+
+- `adapters.py` 新增 `patch_update_check()`：把 `MainWindow._startup_update_check` 运行时置空，启动不再自动联网查更新；**手动点「检查更新」仍然可用**。`uninstall()` 可撤回。
+- `stealth.json` 新增 `integrate.update_check: true` 开关（默认关检查）。
+- `shadow.py` 的 `_launcher_env()`：无论有无 `app.json` 都写 `PYAPPIFY_UPGRADEABLE=0`，双保险关掉启动器静默升级。
+
+**验证**：重跑 `stealthfw repair` 后启动器已含 `PYAPPIFY_UPGRADEABLE=0`；adapters 报告 `window_sweep: off`、`update_check: disabled`，其余隐蔽层全部照常启用。
 
 ---
 

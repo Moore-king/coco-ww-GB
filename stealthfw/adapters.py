@@ -23,6 +23,7 @@
 ``legacy_input``      ``user32.BlockInput`` / ``genshin.SendInput`` 替换     旧后端的 ``BlockInput`` 特征
 ``capture_jitter``    ``BaseCaptureMethod.get_frame`` 包一层计数            采集节拍过于规律
 ``window_sweep``      后台线程周期扫描自身窗口                               主窗/覆盖层标题与截屏排除
+``update_check``      ``MainWindow._startup_update_check`` 置空              启动时的自动更新联网检查
 ====================  ====================================================  ==========================
 """
 
@@ -53,6 +54,7 @@ _GATES = {
     "legacy_input": "legacy_input",
     "capture_jitter": "capture_jitter",
     "window_sweep": "window_sweep",
+    "update_check": "update_check",
 }
 
 
@@ -69,6 +71,7 @@ def apply() -> str:
         ("legacy_input", patch_legacy_input),
         ("capture_jitter", patch_capture_jitter),
         ("window_sweep", install_window_sweep),
+        ("update_check", patch_update_check),
     ):
         gate = _GATES.get(name)
         if gate and not enabled(f"integrate.{gate}", True):
@@ -417,6 +420,36 @@ def install_window_sweep() -> str:
     return f"every {interval}s"
 
 
+# --------------------------------------------------------------------------
+# 12. 关闭启动时的自动更新检查
+# --------------------------------------------------------------------------
+def patch_update_check() -> str:
+    """让启动那次自动联网查更新不再发生（手动点「检查更新」仍可用）。
+
+    coco-ww 走自己的在线更新后端：MainWindow 启动后调 ``_startup_update_check``
+    → ``UpdateCard.check_for_updates(automatic=True)`` → ``pyappify.get_version_list()``
+    联网拉版本。本项目是手动维护的 fork，不能让上游更新冲掉隐蔽层，因此把这次
+    自动检查置空。只替换运行时属性，不写文件、退出即失效。
+    """
+    try:
+        from ok.ui.qt.MainWindow import MainWindow
+    except Exception as error:  # pragma: no cover - 不同 ok 版本模块路径可能不同
+        return f"skip({type(error).__name__})"
+    current = getattr(MainWindow, "_startup_update_check", None)
+    if current is None:
+        return "no-method"
+    if getattr(current, "_sfw", False):
+        return "already"
+
+    def disabled(self):
+        logger.info("stealthfw: startup update check disabled (manual check still available)")
+
+    disabled._sfw = True
+    disabled._sfw_original = current
+    MainWindow._startup_update_check = disabled
+    return "disabled"
+
+
 def uninstall() -> None:
     """把本模块打上的补丁全部撤回（测试用）。"""
     for module_name, attr in (
@@ -436,4 +469,11 @@ def uninstall() -> None:
     original = getattr(BaseCaptureMethod.get_frame, "_sfw_original", None)
     if original is not None:
         BaseCaptureMethod.get_frame = original
+    try:
+        from ok.ui.qt.MainWindow import MainWindow
+        original = getattr(MainWindow._startup_update_check, "_sfw_original", None)
+        if original is not None:
+            MainWindow._startup_update_check = original
+    except Exception:
+        pass
     _steps.clear()

@@ -318,6 +318,10 @@ def _launcher_env(layout: dict) -> str:
     关于页显示错误的版本。
     """
     lines = ['set "PYTHONUTF8=1"\r\n']
+    # 无论有没有 app.json，都关掉启动器的静默升级：本项目是手动维护的 fork，
+    # 上游更新会冲掉隐蔽层。coco-ww 扁平结构没有 app.json，早期版本在这里
+    # 直接 return，导致 PYAPPIFY_UPGRADEABLE 没写进启动器（自检显示 unset）。
+    lines.append('set "PYAPPIFY_UPGRADEABLE=0"\r\n')
     app_json = os.path.join(os.path.dirname(layout["app_dir"]), "app.json")
     if not os.path.isfile(app_json):
         return "".join(lines)
@@ -336,7 +340,6 @@ def _launcher_env(layout: dict) -> str:
     if profile:
         lines.append(f'set "PYAPPIFY_APP_PROFILE={profile}"\r\n')
     lines.append(f'set "PYAPPIFY_APP_JSON_PATH={app_json}"\r\n')
-    lines.append('set "PYAPPIFY_UPGRADEABLE=0"\r\n')
     return "".join(lines)
 
 
