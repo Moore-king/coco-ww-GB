@@ -84,7 +84,8 @@ if ($Restore -or $Purge) {
         }
     }
     Write-Host ''
-    Write-Host '  next start: 启动 coco-ww.bat' -ForegroundColor Green
+    Write-Host '  next start (original mode): python\pythonw.exe -X utf8 main.py' -ForegroundColor Green
+    Write-Host '  back to stealth: 启动 coco-ww (隐蔽模式).bat' -ForegroundColor Green
     exit 0
 }
 

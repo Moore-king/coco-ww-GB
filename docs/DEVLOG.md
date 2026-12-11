@@ -23,8 +23,7 @@
 
 ```
 coco-ww-GB\
-├── 启动 coco-ww (隐蔽模式).bat   ← 推荐入口（自提权）
-├── 启动 coco-ww.bat              ← 上游原版入口，不加载隐蔽层
+├── 启动 coco-ww (隐蔽模式).bat   ← 唯一入口（自提权）
 ├── 首次使用.txt / NOTICE.md / CHANGELOG.md / README.md
 ├── main.py / config.py / ok / src / i18n / assets / configs ...
 ├── python\                       ← 自带 CPython 3.12 运行时（不进 git）

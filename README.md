@@ -19,7 +19,7 @@
 ![平台](https://img.shields.io/badge/platform-Windows-blue)
 ![协议](https://img.shields.io/badge/license-AGPL--3.0-green)
 ![上游](https://img.shields.io/badge/基于-coco--ww%20v2.0.2-orange)
-![版本](https://img.shields.io/badge/版本-v2.0.2.3-blueviolet)
+![版本](https://img.shields.io/badge/版本-v2.0.2.4-blueviolet)
 
 </div>
 
@@ -92,11 +92,13 @@
 
 ## 🚀 运行
 
-### 两种启动方式（本分支新增）
+### 启动方式（只有一个入口）
 
-- `启动 coco-ww (隐蔽模式).bat`：本分支的推荐入口。自动提权 → 核对/修复影子运行时 → 检测面预检（12 项）→ 从影子宿主启动。整包改名或搬家后会自动把影子里的链接改指到新路径，不需要手动删 `%LOCALAPPDATA%` 里的东西。
+- `启动 coco-ww (隐蔽模式).bat`：**唯一入口**。自动提权 → 核对/修复影子运行时 → 检测面预检（12 项）→ 从影子宿主启动。整包改名或搬家后会自动把影子里的链接改指到新路径，不需要手动删 `%LOCALAPPDATA%` 里的东西。
   参数：`-SkipCheck` 跳过预检、`-Yes` 有暴露项也启动、`-NoLaunch` 只部署不启动、`-Restore` 回原版启动、`-Restore -Purge` 连隐蔽层代码一起删。
-- `启动 coco-ww.bat`：上游原版入口，直接跑根目录 `python\pythonw.exe`，不加载隐蔽层。
+
+> 为了避免误点，包里不再提供「原版启动」和「调试启动」两个 bat。确实需要原版方式时：
+> 先执行 `启动 coco-ww (隐蔽模式).bat -Restore`，再在命令行运行 `python\pythonw.exe -X utf8 main.py`。
 
 > 隐蔽层只去掉可判定的稳定特征，覆盖不到内核加载回调、内存字符串和服务端行为统计，不能保证不封号。
 
@@ -135,7 +137,7 @@ coco-ww-GB 版本 = <coco-ww 上游版本>.<修订位>
    .\.venv\Scripts\python.exe -X utf8 main.py
    ```
 
-从源码运行时 `启动 coco-ww.bat` 用不了：它用的是根目录 `python\` 里的运行环境，这个目录只在发布包里有，不进版本库。
+从源码运行时不要用发布包里的启动 bat：它调用的是根目录 `python\` 里的运行环境，这个目录只在发布包里有，不进版本库。
 
 ## 🔧 疑难解答
 
