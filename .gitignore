@@ -43,3 +43,6 @@ stealth_build.log
 # 发行包输出
 /dist/
 *.sha256
+
+# WorkBuddy 会话/工作记录，不属于项目源码
+/.workbuddy/
