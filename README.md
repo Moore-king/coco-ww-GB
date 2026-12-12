@@ -107,7 +107,7 @@ python\pythonw.exe -X utf8 main.py
 - 旧运行目录不会立刻删：新包每次启动会自动清理两类——指向的安装已经不存在（孤儿）、以及
   原地覆盖后留下的“指向当前目录的旧替身”；旧包还在且指向另一目录时保留，方便回退。
 - 和 OKWW-GB 共存：两个项目可以同时装，每个影子目录有 `owner.txt` 标识，清理只动自己的，不会互删。
-- 想沿用原来的名字：把旧包 `stealth.json` 复制到新包同位置。手动清理：`python\python.exe -m stealthfw cleanup --dry-run`；老包改过名也能按版本线 v2.x 识别，认不出可加强制清理孤儿的选项。
+- 想沿用原来的名字：把旧包 `stealth.json` 复制到新包同位置。手动清理：`python\python.exe -m stealthfw cleanup --dry-run`；老包改过名也能按版本线 v2.x 识别，认不出可加强制清理孤儿的选项。想一次清掉除当前外所有旧目录（旧包还在也行）：`cleanup --purge-others --dry-run`，确认后去掉 `--dry-run`；只清本项目的。
 以后升到 v3/v4 也不受影响：新目录带 `owner.txt`，靠它认领；版本线只用于“加 owner 之前”的老 v2.0.2 目录，是冻结值。
 
 ## 还原 / 卸载
