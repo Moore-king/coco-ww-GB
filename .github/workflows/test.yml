@@ -1,11 +1,13 @@
-# 推到 main、开 PR 时在 Windows 上跑全部测试。发版 (release.yml) 也先调这里, 测试不过就不发。
+# 推到 master、开 PR 时在 Windows 上跑全部测试。
 # 只能用 Windows: pywin32、pycaw 这些依赖只有 Windows 版, 框架也直接调 Win32 接口。
+# 注意: 本仓库默认分支是 master（不是 main），早先写 main 时这个 workflow 实际不会触发。
+# 发版不走 CI（.github/workflows/release.yml 已在 v2.0.2.7 删除），Release 由维护者手动发。
 name: Tests
 
 on:
   push:
     branches:
-      - main
+      - master
     paths-ignore:
       - '**/*.md'
   pull_request:
@@ -37,6 +39,9 @@ jobs:
 
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+
+      - name: 版本号一致性（config.py == CHANGELOG == 发行说明，修订位固定两位）
+        run: python tools/check_version.py
 
       - name: Run tests
         run: python -X utf8 -m unittest discover -s tests -v

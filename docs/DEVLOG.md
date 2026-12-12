@@ -1,3 +1,18 @@
+## v2.0.2.14 修好影子清理 + 两位修订位（2026-12-12）
+
+- **清理此前是空转的**：v2.0.2.8～.13 的 `_looks_like_shadow` 要求 `startup.py` + `app.json` +
+  `python312.dll` 三者同时存在才算影子，而加载器名按 seed 六选一
+  （boot/entry/session/launch/startup/host.py），coco 的影子目录**从来没有 app.json**
+  （`_stage_app_json` 找不到源文件），于是**任何 seed 下都认不出影子，删 0 个**。
+  用已发布的 HEAD 代码跑合成影子实测确认。现在改成与 seed 无关的结构判断
+  （`python312.dll` + `app` 入口 + owner.txt/app.json/顶层 .py）。
+- 归属判定补 `LEGACY_PATH_HINTS`（coco-ww / cocoww / coco_ww），老包改名也认得出来；
+  新增 `_is_in_use()`：正在运行的影子跳过并如实报在 `cleanup_skipped_running`。
+- 版本号规则：上游 v2.0.2 → `.00`，本项目改动递增 `.01`…`.99`；避免字符串排序 `.9` > `.10`。
+  唯一实现在 `tools/version_rule.py`，`tools/check_version.py` 会校验。
+- 发版纪律：`tools/publish_release.py` 要求原样输入 tag 才发，且拒绝非两位修订位的 tag。
+- 文档清理过时表述，修掉 CHANGELOG / DEVLOG / README 里互相矛盾的版本号。
+
 ## v2.0.2.13 启动即清光旧目录（2026-12-12）
 
 - cmd_repair 从 cleanup_orphans 改为 cleanup_others：除当前外本项目全删。
@@ -44,7 +59,7 @@
 本文件是**开发记录**（技术细节、踩过的坑、每个开关的含义），不随发行包分发。
 面向使用者的说明在 `首次使用.txt`；版本历史在 `CHANGELOG.md`。
 
-当前集成版本：**v2.0.2.2**（上游基线 coco-ww v2.0.2，2026-12-11）
+当前集成版本：**v2.0.2.14**（上游基线 coco-ww v2.0.2，2026-12-12）
 
 ---
 
@@ -193,10 +208,17 @@ v2.0.2.5 只挡了 `MainWindow._startup_update_check`，但 `AboutTab.__init__` 
 ## 发布流程
 
 ```powershell
+python tools\check_version.py               # 版本号三处一致 + 两位修订位 + 发行说明存在
 python tools\build_share_zip.py            # → dist\coco-ww-GB_v<版本>_share.zip
 certutil -hashfile dist\coco-ww-GB_v<版本>_share.zip SHA256 > dist\coco-ww-GB_v<版本>_share.zip.sha256
-python tools\publish_release.py --insecure # 发布 Release（自动附下载/校验 tips）
+python tools\check_release_ready.py         # 发版前自检，任何一条 FAIL 都不发
+python tools\publish_release.py --insecure  # 发布 Release（自动附下载/校验 tips）
 ```
+
+**纪律：源码可以随时推 master；发 Release / 打 tag 必须先在本地验证并得到维护者同意。**
+开发期间难免有错，把没验证的东西挂到 Releases 上，下载的人拿到的就是坏的。
+`publish_release.py` 默认会要求原样输入一次 tag 才继续（自动化才加 `--yes`），
+并拒绝修订位不是两位的 tag。
 
 注意：上游 `.github/workflows/release.yml` 只监听 `main` 分支的 `config.py` 变化，本项目
 分支是 `master`，因此不会触发其自动发版（它发的是在线更新清单，与本 fork 的手动整包流程

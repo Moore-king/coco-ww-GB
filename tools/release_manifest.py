@@ -1,4 +1,8 @@
-"""生成在线更新用的 update-manifest.json 和 Release 说明 (GitHub Actions 自动发版用, 本地也能跑)。
+"""生成在线更新用的 update-manifest.json 和 Release 说明 (原 GitHub Actions 自动发版用, 本地也能跑)。
+
+**本仓库没有自动化调用方**：`.github/workflows/release.yml` 已在 v2.0.2.7 删除，在线更新入口
+也已在 v2.0.2.6 关闭。本项目的 Release 是维护者手动发整包（`build_share_zip.py` +
+`publish_release.py`），不要用这个脚本发版。
 
 清单和 F:/coco-ww-release/pack_release.py 出的一模一样: <commit> 里每个 git 跟踪文件的 SHA256 + 大小,
 版本号取 <commit> 里 config.py 的 version。只发清单不发整包: 在线更新按提交号从仓库下文件, 用不到 zip。

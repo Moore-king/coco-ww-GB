@@ -12,8 +12,8 @@ body:
     id: version
     attributes:
       label: 版本号
-      description: 主窗口标题最后一段，例如 v2.0.2.6
-      placeholder: v2.0.2.6
+      description: 主窗口标题最后一段，例如 v2.0.2.14
+      placeholder: v2.0.2.14
     validations:
       required: true
 

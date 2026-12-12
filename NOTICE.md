@@ -24,7 +24,7 @@
 改动时间：2026-12-11。
 
 1. `config.py`
-   - `version` 改为 `v2.0.2.x`（当前值见文件；上游其余内容逐字一致）
+   - `version` 改为 `v2.0.2.NN`（两位修订位，当前值见文件；上游其余内容逐字一致）
    - `links.download` 改为本仓库 Releases（默认下载指向带隐蔽层的发行包，而不是上游原版）
 2. `stealth.json`（隐蔽层配置，非上游文件）
    - `integrate.window_sweep` 改为 `false`：窗口巡检会让 Qt 主窗口 3~5 秒后被关掉

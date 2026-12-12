@@ -4,9 +4,18 @@
 ----
 
     python tools\\publish_release.py                      # 用当前 tag 与 dist 里对应的 zip
-    python tools\\publish_release.py --tag v2.0.2.3 --zip dist\\coco-ww-GB_v2.0.2.3_share.zip
+    python tools\\publish_release.py --tag v2.0.2.14 --zip dist\\coco-ww-GB_v2.0.2.14_share.zip
     python tools\\publish_release.py --dry-run            # 只打印将要提交的内容
     python tools\\publish_release.py --insecure           # 代理做 TLS 中间人时用
+
+发布纪律
+--------
+
+**发 Release 是公开且难以收回的动作，必须由维护者明确同意。** 所以本脚本：
+
+* 默认会停下来要求你**原样输入一次 tag** 才继续；自动化场景才用 `--yes` 跳过；
+* 拒绝发布修订位不是两位的 tag（例如 `v2.0.2.9`），版本号规则见 `tools/version_rule.py`；
+* `--dry-run` 不发任何请求，可以随便跑。
 
 凭据
 ----
@@ -35,6 +44,9 @@ import subprocess
 import sys
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import version_rule  # noqa: E402  版本号规则的唯一实现
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.github.com"
@@ -152,13 +164,20 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--replace", action="store_true", help="同名资产已存在时先删再传")
     parser.add_argument("--insecure", action="store_true")
+    parser.add_argument("--yes", action="store_true",
+                        help="跳过交互确认（只在已经得到维护者同意的自动化场景用）")
     args = parser.parse_args()
 
     tag = args.tag or subprocess.run(
         ["git", "describe", "--tags", "--abbrev=0"], capture_output=True, text=True, cwd=str(ROOT)
     ).stdout.strip()
     if not tag:
-        raise SystemExit("没有 tag：先 git tag vX.Y.Z")
+        raise SystemExit("没有 tag：先 git tag vX.Y.Z.NN")
+
+    if not version_rule.is_two_digit_revision(tag):
+        raise SystemExit(
+            f"tag {tag} 的修订位不是固定两位，按版本号规则不能发布。"
+            f"正确写法：{version_rule.normalize(tag) if version_rule.is_valid(tag) else 'v<上游三段>.<两位修订位>'}")
 
     zip_path = Path(args.zip) if args.zip else ROOT / "dist" / f"coco-ww-GB_{tag}_share.zip"
     if not zip_path.is_file():
@@ -181,6 +200,16 @@ def main() -> int:
         print("\n--dry-run：没有发送任何请求")
         return 0
 
+    if not args.yes:
+        print("\n发布 Release 会立刻对外公开，且很难干净地收回。")
+        print("确认已经本地验证无误、并得到维护者同意后，原样输入下面的标签：")
+        try:
+            answer = input(f"  {tag} > ").strip()
+        except (EOFError, KeyboardInterrupt):
+            answer = ""
+        if answer != tag:
+            raise SystemExit("输入不一致，已取消发布（没有发送任何请求）。")
+
     client = Client(token(), args.insecure)
     endpoint = f"{API}/repos/{slug}/releases"
     payload = {"tag_name": tag, "name": name, "body": body, "draft": False, "prerelease": False}
@@ -196,7 +225,7 @@ def main() -> int:
         raise SystemExit("Release 没创建成功（GET 复核不到）")
     print(f"Release：{release.get('html_url')}")
     if (release.get("body") or "").strip() != body.strip():
-        print("  注意：说明文字与 CHANGELOG 不完全一致，请到网页确认")
+        print("  注意：说明文字与本地生成的不完全一致，请到网页确认")
 
     for path in assets:
         same = {asset["name"]: asset for asset in release.get("assets", [])}

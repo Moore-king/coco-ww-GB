@@ -405,7 +405,15 @@ def is_ready(app_dir: str | None = None) -> bool:
             and os.path.isdir(os.path.join(layout["root"], "DLLs")))
 
 
-_ORPHAN_MARKERS = ("startup.py", "app.json", "python312.dll")
+# 影子识别的结构特征。**绝不能依赖具体文件名**：
+#   · 加载器名按 seed 随机六选一（boot/entry/session/launch/startup/host.py）；
+#   · app.json 只有 _stage_app_json 找到源文件时才写。本项目 app_dir 就是仓库根，
+#     dirname(app_dir)/app.json 永远不存在 —— 所以本项目的影子**从来没有** app.json。
+# v2.0.2.12 之前这里写死 ("startup.py", "app.json", "python312.dll") 三者全在才算影子，
+# 于是本项目的 cleanup_* 从第一版起就一个影子都认不出来，"自动清理没效果"就是从这来的。
+# 现在改成与 seed 无关的结构判断：解释器核心 + app 入口 + 任一标识/加载器文件。
+_RUNTIME_MARKER = "python312.dll"
+_IDENTITY_MARKERS = ("owner.txt", "app.json")
 _LINK_DIRS = ("app", "Lib", "DLLs", "Scripts", "tcl")
 _OWNER_FILE = "owner.txt"
 SHADOW_OWNER = "coco-ww-GB"
@@ -413,11 +421,29 @@ SHADOW_OWNER = "coco-ww-GB"
 # 新目录从 v2.0.2.9 起都带 owner.txt，以后升到 v3/v4 仍靠 owner 认领；
 # 老 v2.0.2 目录还要靠这条。改成新版本号会让老目录重新变成“无主”。
 LEGACY_PREFIXES = ("v2.0.2.",)
+# 老影子（没有 owner.txt）只能靠它指向的安装路径认领。两个项目的提示词**故意不重叠**：
+# "coco-ww" / "cocoww" 都不是 "OKWW-GB" / "ok-ww" / "mcww" 的子串，反过来也不会命中。
+LEGACY_PATH_HINTS = ("coco-ww", "cocoww", "coco_ww")
 
 
 def _looks_like_shadow(path: str) -> bool:
-    """结构上像不像影子：宿主脚本 + 应用联接 + 运行时文件。"""
-    return all(os.path.exists(os.path.join(path, name)) for name in _ORPHAN_MARKERS)
+    """结构上像不像影子：解释器核心 + app 入口 + 至少一个标识/加载器文件。
+
+    %LOCALAPPDATA% 下的 Programs 等目录里常有别的软件（aDrive、Electron 应用…），
+    它们不会有 python312.dll + app 这种组合，所以不会误判。
+    """
+    if not os.path.isfile(os.path.join(path, _RUNTIME_MARKER)):
+        return False
+    if not os.path.lexists(os.path.join(path, "app")):
+        return False
+    if any(os.path.exists(os.path.join(path, name)) for name in _IDENTITY_MARKERS):
+        return True
+    # 没有 owner.txt / app.json 的老影子：只要顶层有加载器 .py 就算。
+    try:
+        return any(entry.name.lower().endswith(".py") and entry.is_file(follow_symlinks=False)
+                   for entry in os.scandir(path))
+    except OSError:
+        return False
 
 
 def _app_target(path: str) -> str | None:
@@ -435,12 +461,25 @@ def _app_target(path: str) -> str | None:
 
 
 def _legacy_version(path: str) -> str:
-    """老影子 app.json 里记录的上一个版本，用来辨认项目（coco v2.x / OKWW v3.x）。"""
-    try:
-        with open(os.path.join(path, "app.json"), "r", encoding="utf-8-sig") as handle:
-            return str(json.load(handle).get("current_version") or "")
-    except (OSError, ValueError):
-        return ""
+    """老影子记录的版本：先看影子自带的 app.json，再看它指向的那份安装。
+
+    本项目的影子永远没有 app.json（_stage_app_json 找不到源文件），只看影子自己的话
+    老影子一个都认不出来，所以要去它指向的安装里找。
+    """
+    candidates = [os.path.join(path, "app.json")]
+    target = _app_target(path)
+    if target:
+        candidates.append(os.path.join(target, "app.json"))
+        candidates.append(os.path.join(os.path.dirname(target), "app.json"))
+    for candidate in candidates:
+        try:
+            with open(candidate, "r", encoding="utf-8-sig") as handle:
+                version = str(json.load(handle).get("current_version") or "")
+        except (OSError, ValueError):
+            continue
+        if version:
+            return version
+    return ""
 
 
 def _owner(path: str) -> str:
@@ -453,17 +492,67 @@ def _owner(path: str) -> str:
 
 
 def _belongs_to_us(path: str, target: str | None, current_app: str | None) -> bool:
-    """避免跨项目误删：优先看 owner；老影子按指向路径里的项目名判断。"""
+    """避免跨项目误删：优先看 owner；老影子按指向路径和版本线判断。"""
     owner = _owner(path)
     if owner:
         return owner == SHADOW_OWNER
     if current_app and target:
         if os.path.normcase(os.path.realpath(target)) == os.path.normcase(os.path.realpath(current_app)):
             return True
-    if SHADOW_OWNER.lower() in (target or "").lower():
+    lowered = (target or "").lower()
+    if SHADOW_OWNER.lower() in lowered:
+        return True
+    if any(hint in lowered for hint in LEGACY_PATH_HINTS):
         return True
     version = _legacy_version(path)
     return bool(version) and any(version.startswith(prefix) for prefix in LEGACY_PREFIXES)
+
+
+def _is_in_use(path: str) -> bool:
+    """影子里有没有正在跑的进程 / 被别的进程打开的文件。
+
+    探测方式：向宿主 exe 申请**独占的 DELETE 访问**。
+    · 被映射成进程映像的 exe 拿不到 DELETE（ERROR_ACCESS_DENIED）；
+    · 别的进程只要还握着句柄，独占请求就会失败。
+    申请成功就立刻关句柄，**不修改、不删除任何东西**。
+
+    必须先判断再删：否则 _remove_shadow 会把文件删到一半失败，留下半残目录，
+    而正在跑的那个实例的工作目录已经没了。
+
+    Python 的 open() 默认共享读写，测不出占用，所以这里直接走 kernel32。
+    """
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+    except Exception:  # noqa: BLE001
+        return False
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateFileW.restype = wintypes.HANDLE
+    kernel32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                                     wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD,
+                                     wintypes.HANDLE]
+    try:
+        entries = list(os.scandir(path))
+    except OSError:
+        return False
+    for entry in entries:
+        if not entry.name.lower().endswith(".exe"):
+            continue
+        handle = kernel32.CreateFileW(
+            entry.path,
+            0x00010000,          # DELETE
+            0,                   # 不共享：只要别人握着句柄就失败
+            None,
+            3,                   # OPEN_EXISTING
+            0x02000000,          # FILE_FLAG_BACKUP_SEMANTICS
+            None,
+        )
+        if handle == wintypes.HANDLE(-1).value or handle is None:
+            return True
+        kernel32.CloseHandle(handle)
+    return False
 
 
 def _remove_shadow(path: str) -> bool:
@@ -472,15 +561,14 @@ def _remove_shadow(path: str) -> bool:
     先删文件再摘联接：宿主 exe 还在运行时第一步就会失败并原样退出。
     """
     try:
-        for entry in os.scandir(path):
+        entries = list(os.scandir(path))
+        for entry in entries:
             if entry.is_file(follow_symlinks=False):
                 os.unlink(entry.path)
-        for name in _LINK_DIRS:
-            entry = os.path.join(path, name)
-            if os.path.lexists(entry):
-                _drop_entry(entry)
-        for entry in os.scandir(path):
-            if entry.is_dir(follow_symlinks=False):
+        # 链接目录必须走 _drop_entry（rmdir 优先）：rmtree 会顺着 junction 把目标删掉。
+        for entry in entries:
+            if os.path.lexists(entry.path) and (entry.is_dir(follow_symlinks=False)
+                                                or _is_reparse(entry.path)):
                 _drop_entry(entry.path)
         os.rmdir(path)
         return True
@@ -500,6 +588,8 @@ def cleanup_orphans(current_root: str | None = None, current_app: str | None = N
     """
     from stealthfw import naming
 
+    skipped: list[str] = []
+    failed: list[str] = []
     keep = ""
     if current_root:
         keep = os.path.normcase(os.path.realpath(current_root))
@@ -536,17 +626,36 @@ def cleanup_orphans(current_root: str | None = None, current_app: str | None = N
             if dry_run:
                 removed.append(path)
                 continue
+            if _is_in_use(path):
+                skipped.append(path)
+                continue
             if _remove_shadow(path):
                 removed.append(path)
+            else:
+                failed.append(path)
+    if failed:
+        logger.warning("shadow cleanup could not remove: %s", failed)
     return removed
 
-def cleanup_others(current_root: str, dry_run: bool = False, parents=None) -> list[str]:
+
+def cleanup_others(current_root: str, current_app: str | None = None,
+                   dry_run: bool = False, parents=None,
+                   skipped: list[str] | None = None,
+                   failed: list[str] | None = None) -> list[str]:
     """删除除当前影子外、属于本项目的所有影子（旧包还在也删）。
 
-    只给手动命令用：旧包下次启动会按自己的 seed 重建；正在运行的影子会因文件被占用跳过。
+    启动器每次启动都会跑它：换包（删旧目录解压新包 / 新包直接覆盖）之后双击启动器，
+    旧影子一次清光，不需要手动命令。旧包下次启动会按自己的 seed 重建，不影响使用。
+
+    ``current_app`` 传进来是为了让"指向当前安装、但不是当前 seed"的那份旧替身
+    也能被认领（老影子没有 owner.txt 时只靠它才能判定归属）。
+
+    正在运行的影子放进 ``skipped``、删不掉的放进 ``failed``，都不算删除成功。
     """
     from stealthfw import naming
 
+    skipped = [] if skipped is None else skipped
+    failed = [] if failed is None else failed
     keep = os.path.normcase(os.path.realpath(current_root))
     removed: list[str] = []
     for parent in (parents or naming.shadow_parents()):
@@ -560,13 +669,20 @@ def cleanup_others(current_root: str, dry_run: bool = False, parents=None) -> li
                 continue
             if not _looks_like_shadow(path):
                 continue
-            if not _belongs_to_us(path, _app_target(path), None):
+            if not _belongs_to_us(path, _app_target(path), current_app):
                 continue
             if dry_run:
                 removed.append(path)
                 continue
+            if _is_in_use(path):
+                skipped.append(path)
+                continue
             if _remove_shadow(path):
                 removed.append(path)
+            else:
+                failed.append(path)
+    if failed:
+        logger.warning("shadow cleanup could not remove: %s", failed)
     return removed
 
 

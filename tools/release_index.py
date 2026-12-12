@@ -1,7 +1,11 @@
 """把版本列表和每个版本的在线更新清单放到 update-index 分支, 国内连不上 GitHub 接口也能更新。
 
 在线更新 (pyappify/__init__.py) 先从 raw / jsDelivr 读这个分支, 都不行才退回 GitHub 接口 + Release 附件。
-发版 Action (.github/workflows/release.yml) 每次都跑两步, 本地也能跑:
+
+**本仓库没有自动化调用方**：`.github/workflows/release.yml` 已在 v2.0.2.7 删除（它会在
+`workflow_dispatch` 下给 fork 发只有清单的 Release，与手动整包流程冲突），本项目的在线更新
+入口也已在 v2.0.2.6 关闭。这两个脚本是从上游继承来的，目前只被 `tests/test_online_update.py`
+使用；不要因为看到它们就以为本仓库会自动发版。手动用法：
 
   python tools/release_index.py manifests <releases.json> <分支目录> --repo wk321425/coco-ww
   python tools/release_index.py index <releases.json> <分支目录> --repo wk321425/coco-ww --manifest-ref <提交号>
