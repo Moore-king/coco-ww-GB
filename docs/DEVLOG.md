@@ -12,7 +12,7 @@
   保留，绝不误删 OKWW-GB 正在用的目录。
 - 归属判定补 `LEGACY_PATH_HINTS`（coco-ww / cocoww / coco_ww），老包改名也认得出来；
   新增 `_is_in_use()`：正在运行的影子跳过并如实报在 `cleanup_skipped_running`。
-- 版本号规则：上游 v2.0.2 → `.00`，本项目改动递增 `.01`…`.99`；避免字符串排序 `.9` > `.10`。
+- 版本号规则：上游 v2.0.2 → `.00`，本项目改动递增 `.01`…`.99`；避免字符串排序时 `.10` 排到 `.9` 前面。
   唯一实现在 `tools/version_rule.py`，`tools/check_version.py` 会校验。
 - 发版纪律：`tools/publish_release.py` 要求原样输入 tag 才发，且拒绝非两位修订位的 tag。
 - 文档清理过时表述，修掉 CHANGELOG / DEVLOG / README 里互相矛盾的版本号。
