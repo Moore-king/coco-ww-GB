@@ -1,3 +1,9 @@
+## v2.0.2.13 启动即清光旧目录（2026-12-12）
+
+- cmd_repair 从 cleanup_orphans 改为 cleanup_others：除当前外本项目全删。
+- 旧包还在也删；旧版本下次启动重建；运行中跳过；OKWW 影子不动。
+- 测试 current/old(live)/orphan/OKWW 四类，只留 current + OKWW。
+
 ## v2.0.2.12 复制型影子漏判（2026-12-12）
 
 - 复现：app 为真实目录时 _app_target 返回 None，orphan/duplicate 都 false → 跳过。
