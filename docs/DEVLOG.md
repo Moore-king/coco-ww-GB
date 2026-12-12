@@ -1,3 +1,10 @@
+## v2.0.2.10 老目录按版本线认领（2026-12-12）
+
+- 旧目录无 owner.txt 且路径被改名时识别失败：改按 app.json 的 current_version 版本线
+  （coco v2.x / OKWW v3.x）判断；仍认不出保留。
+- 手动 cleanup 增加 --force-orphans（只删孤儿）。
+- 测试：v3 老目录 coco 保留，v2 老目录 coco 删除。
+
 ## v2.0.2.9 覆盖安装与双项目共存（2026-12-12）
 
 - 覆盖安装路径不变，旧影子不是孤儿：新增 duplicate 判定（app 目标==当前安装且 root≠当前）。
