@@ -134,7 +134,7 @@ if ($ready) {
     Write-Host '   check order (most likely first):' -ForegroundColor White
     Write-Host '   1. antivirus blocked creating links or writing %LOCALAPPDATA% - add an exclusion'
     Write-Host '   2. path contains CJK characters or spaces - use a plain ASCII path'
-    Write-Host '   3. disk almost full (sharp links need ~700MB; falls back to real copy)'
+    Write-Host '   3. disk almost full (link layout is nearly free; falls back to a real copy ~600MB only if link creation fails)'
     Write-Host '   4. shadow dir under %LOCALAPPDATA% was edited by hand - delete it'
     Write-Host ''
     exit 4
