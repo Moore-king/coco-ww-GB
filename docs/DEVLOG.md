@@ -4,6 +4,8 @@
   （coco v2.x / OKWW v3.x）判断；仍认不出保留。
 - 手动 cleanup 增加 --force-orphans（只删孤儿）。
 - 测试：v3 老目录 coco 保留，v2 老目录 coco 删除。
+- 未来版本：LEGACY_PREFIXES 冻结为 ("v2.0.2.",)，主线升级时**不改**；新目录靠 owner.txt。
+  验证：v3+owner 孤儿删；v3 无 owner（异常）保留；OKWW v3.8 老目录保留。
 
 ## v2.0.2.9 覆盖安装与双项目共存（2026-12-12）
 

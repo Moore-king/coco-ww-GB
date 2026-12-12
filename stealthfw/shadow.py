@@ -409,8 +409,10 @@ _ORPHAN_MARKERS = ("startup.py", "app.json", "python312.dll")
 _LINK_DIRS = ("app", "Lib", "DLLs", "Scripts", "tcl")
 _OWNER_FILE = "owner.txt"
 SHADOW_OWNER = "coco-ww-GB"
-# 老影子没有 owner.txt 时，用它 app.json 里的版本线辨认；coco 主线是 v2.x
-LEGACY_MAJOR = "v2"
+# 只用于“加 owner.txt 之前”的老目录，是冻结值，**不要随主线升级改掉**：
+# 新目录从 v2.0.2.9 起都带 owner.txt，以后升到 v3/v4 仍靠 owner 认领；
+# 老 v2.0.2 目录还要靠这条。改成新版本号会让老目录重新变成“无主”。
+LEGACY_PREFIXES = ("v2.0.2.",)
 
 
 def _looks_like_shadow(path: str) -> bool:
@@ -461,7 +463,7 @@ def _belongs_to_us(path: str, target: str | None, current_app: str | None) -> bo
     if SHADOW_OWNER.lower() in (target or "").lower():
         return True
     version = _legacy_version(path)
-    return bool(version) and version.startswith(LEGACY_MAJOR + ".")
+    return bool(version) and any(version.startswith(prefix) for prefix in LEGACY_PREFIXES)
 
 
 def _remove_shadow(path: str) -> bool:
