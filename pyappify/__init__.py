@@ -51,13 +51,13 @@ pyappify_upgradeable = False
 pyappify_executable = None
 logger = None
 
-REPO = "wk321425/coco-ww"
+REPO = "Moore-king/coco-ww-GB"
 API_RELEASES = f"https://api.github.com/repos/{REPO}/releases?per_page=50"
 MANIFEST_ASSET = "update-manifest.json"
 MANIFEST_FORMAT = 1
-# 发版 Action 推的版本列表 (tools/release_index.py)。同一份内容的几个入口, 按顺序试:
-# raw 最新 (缓存 5 分钟), 国内常连不上; jsDelivr 国内能连, 分支内容缓存 12 小时, 发版后 Action 会刷新。
-# 清单按 releases.json 里写的提交号取, 不受分支缓存影响。
+# 发版脚本 (tools/release_index.py) 推的版本列表。同一份内容的几个入口, 按顺序试:
+# raw 最新 (缓存 5 分钟), 国内常连不上; jsDelivr 国内能连, 分支内容缓存 12 小时, 发版后会刷新;
+# CNB git/raw 国内直连最快。清单按 releases.json 里写的提交号取, 不受分支缓存影响。
 INDEX_BRANCH = "update-index"
 INDEX_FILE = "releases.json"
 INDEX_FORMAT = 1
@@ -65,12 +65,14 @@ INDEX_SOURCES = (
     "https://raw.githubusercontent.com/{repo}/{ref}/{path}",
     "https://cdn.jsdelivr.net/gh/{repo}@{ref}/{path}",
     "https://fastly.jsdelivr.net/gh/{repo}@{ref}/{path}",
+    "https://cnb.cool/{repo}/-/git/raw/{ref}/{path}",
 )
 # 按顺序试; 每个文件都按清单里的 SHA256 校验, 所以备用源只管能不能下到
 FILE_SOURCES = (
     "https://raw.githubusercontent.com/{repo}/{commit}/{path}",
     "https://cdn.jsdelivr.net/gh/{repo}@{commit}/{path}",
     "https://fastly.jsdelivr.net/gh/{repo}@{commit}/{path}",
+    "https://cnb.cool/{repo}/-/git/raw/{commit}/{path}",
 )
 USER_AGENT = "coco-ww-updater"
 TIMEOUT = 20
@@ -86,6 +88,9 @@ HELPER_SCRIPT = Path(__file__).resolve().parent / "apply_update.py"
 
 RUNTIME_FILES = ("requirements.txt",)
 USER_DATA_PREFIX = "configs/"
+# 用户的 stealth.json 带本机 seed，zip 包里的是去 seed 的默认值；更新绝不覆盖
+# （本地已存在就跳过，跟 configs/ 同一待遇）。
+USER_DATA_FILES = ("stealth.json",)
 FORBIDDEN_PREFIXES = ("python/", ".git/", "cache/", "logs/")
 
 # get_version_list 拉到的全部 Release (含测试版), 按 tag 存, 给 update_to_version 用
@@ -435,7 +440,7 @@ def plan_update(target, old=None, root=None):
     download = []
     for rel, info in target_files.items():
         local = root / rel
-        if rel.startswith(USER_DATA_PREFIX):
+        if rel.startswith(USER_DATA_PREFIX) or rel in USER_DATA_FILES:
             if rel in old_files or local.exists():
                 continue
         elif _local_sha(local) == info["sha256"]:
@@ -444,7 +449,7 @@ def plan_update(target, old=None, root=None):
 
     delete = []
     for rel, info in old_files.items():
-        if rel in target_files or rel.startswith(USER_DATA_PREFIX):
+        if rel in target_files or rel.startswith(USER_DATA_PREFIX) or rel in USER_DATA_FILES:
             continue
         if _local_sha(root / rel) == info.get("sha256"):
             delete.append(rel)

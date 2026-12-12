@@ -1,3 +1,13 @@
+## v2.0.2.16 恢复软件内自动更新，源指向本项目（2026-12-13）
+
+- 更新器沿用上游自研后端（逐文件 sha256 下载），REPO 改指 Moore-king/coco-ww-GB，
+  新增 CNB git/raw 镜像源（实测直连可用；AtomGit 无匿名 raw，不作文件源）。
+- adapters 更新补丁按 is_local_checkout() 分流：git 开发机三处全断，zip 安装保留卡片。
+- **用户数据保护补漏**：stealth.json（seed）加入 USER_DATA_FILES——原逻辑只护 configs/，
+  清单里带默认 stealth.json 会把用户 seed 覆盖掉（与 OKWW 同款 bug，实测确认过机制）。
+- 发版流程：release_manifest.py 出清单附件 + release_index.py 推 update-index 分支
+  （GitHub+CNB），sync_mirrors.py 推三处源码。
+
 ## v2.0.2.15 文档与文案修正（2026-12-12）
 
 - 功能与 v2.0.2.14 零差异：只修 cleanup 帮助语义、启动器空间提示、版本号排序说明。
@@ -68,7 +78,7 @@
 本文件是**开发记录**（技术细节、踩过的坑、每个开关的含义），不随发行包分发。
 面向使用者的说明在 `首次使用.txt`；版本历史在 `CHANGELOG.md`。
 
-当前集成版本：**v2.0.2.15**（上游基线 coco-ww v2.0.2，2026-12-12）
+当前集成版本：**v2.0.2.16**（上游基线 coco-ww v2.0.2，2026-12-12）
 
 ---
 

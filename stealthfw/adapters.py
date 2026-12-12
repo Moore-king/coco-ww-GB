@@ -447,20 +447,43 @@ def install_window_sweep() -> str:
 # 12. 关闭启动时的自动更新检查
 # --------------------------------------------------------------------------
 def patch_update_check() -> str:
-    """彻底关掉「应用更新」：启动不查、关于页也不再有检查/降级入口。
+    """按安装形态分流的更新入口控制。
 
-    coco-ww 走自己的在线更新后端：MainWindow 启动后调 ``_startup_update_check``
-    → ``UpdateCard.check_for_updates`` → ``pyappify.get_version_list()`` 联网拉版本；
-    「关于」页构造时也会因为这个函数可调用而建一张更新卡片（进入页面就联网）。
-    本项目是手动维护的 fork，上游更新会把隐蔽层冲掉，所以三处一起断：
+    coco-ww 走自己的在线更新后端（``pyappify.get_version_list`` → 逐文件下载）。
+    v2.0.2.16 起更新源指向本项目仓库（Moore-king/coco-ww-GB，隐蔽层/补丁都在
+    git 跟踪文件里，更新只会把它们换成这里发布的新版），并新增 CNB 镜像源。
 
-    1. ``MainWindow._startup_update_check`` 置空（启动不查）；
-    2. ``UpdateCard.check_for_updates`` 置空（就算卡片被创建也不联网）；
-    3. ``pyappify.get_version_list`` 设为 ``None``（AboutTab 判断不可调用，直接不建卡片）。
+    - **zip 安装**（非 git 检出）：保留「关于」页更新卡片，只关启动自动检查
+      （避免 gettext 在 UI 语言未落定时被置成 Failed）；
+    - **git 检出运行**（开发机/源码目录，``pyappify.is_local_checkout()``）：
+      更新器会把工作树切到别的提交，对开发是破坏性的——三处全断：
+      启动检查、``UpdateCard.check_for_updates``、``pyappify.get_version_list``。
 
-    全部是运行时替换，不写文件，退出即失效。代价是「关于」页没有手动更新入口——
-    fork 的更新方式本来就是手动下载整包。
+    全部是运行时替换，不写文件，退出即失效。
     """
+    try:
+        import pyappify as _pyappify
+        local_checkout = bool(_pyappify.is_local_checkout())
+    except Exception:  # pragma: no cover - 无 pyappify 时按开发机处理（更保守）
+        local_checkout = True
+
+    if not local_checkout:
+        # zip 安装：保留卡片与手动检查，只关启动自动检查。
+        try:
+            from ok.ui.qt.MainWindow import MainWindow
+
+            current = getattr(MainWindow, "_startup_update_check", None)
+            if current is not None and not getattr(current, "_sfw", False):
+                def deferred(self):
+                    logger.info("stealthfw: startup update check deferred to the About page")
+                deferred._sfw = True
+                deferred._sfw_original = current
+                MainWindow._startup_update_check = deferred
+            return "zip-update-card-on(startup-off)"
+        except Exception as error:  # pragma: no cover
+            return f"zip-partial({type(error).__name__})"
+
+    # git 检出（开发机）：三处全断。
     try:
         from ok.ui.qt.MainWindow import MainWindow
     except Exception as error:  # pragma: no cover - 不同 ok 版本模块路径可能不同
