@@ -1,3 +1,9 @@
+## v2.0.2.12 复制型影子漏判（2026-12-12）
+
+- 复现：app 为真实目录时 _app_target 返回 None，orphan/duplicate 都 false → 跳过。
+- 修复：target 未知但 owned（owner/版本线）且非当前 → 删；运行中由文件占用保护。
+- 测试同 OKWW：copy owner/老版本删，coco/OKWW 互不误删，活联接保留。
+
 ## v2.0.2.11 显式清理其他影子（2026-12-12）
 
 - 旧版本目录都在时影子是活的，自动清理保留；新增 cleanup --purge-others 删本项目除当前外全部。
