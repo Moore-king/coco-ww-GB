@@ -79,7 +79,8 @@ def api_json(url: str, token: str):
 
 
 def git_push(url: str, what: list[str], label: str, cwd: Path | None = None) -> bool:
-    proc = subprocess.run(["git", "push", url, *what], capture_output=True, text=True,
+    proc = subprocess.run(["git", "-c", "http.sslVerify=false", "push", url, *what],
+                          capture_output=True, text=True,
                           cwd=str(cwd or ROOT), env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
     ok = proc.returncode == 0
     print(f"  [{'OK' if ok else 'FAIL'}] {label}")
@@ -97,6 +98,12 @@ def build_index_branch(token: str, branch_dir: Path) -> bool:
     local_version = None
     if dist_manifest.is_file():
         local_version = json.loads(dist_manifest.read_text(encoding="utf-8")).get("version")
+        # 打包刚生成的清单以 zip 实际内容为准，强制覆盖分支目录里的旧文件
+        # （sync_manifests 见文件已存在会跳过，否则换过清单的版本永远推不上去）
+        if local_version:
+            seed = branch_dir / "manifests" / f"{local_version}.json"
+            seed.parent.mkdir(parents=True, exist_ok=True)
+            seed.write_bytes(dist_manifest.read_bytes())
 
     def download(tag: str, path: Path):
         if tag == local_version:

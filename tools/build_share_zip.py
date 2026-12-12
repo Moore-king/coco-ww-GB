@@ -138,6 +138,7 @@ def main() -> int:
         out.unlink()
 
     total_in = 0
+    manifest_files: dict[str, dict] = {}
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for rel_dir in EMPTY_DIRS:
             zf.writestr(f"{ZIP_TOP}/{rel_dir}/", "")
@@ -146,14 +147,41 @@ def main() -> int:
             arc = f"{ZIP_TOP}/{rel}"
             data = override(full)
             if data is None:
-                zf.write(full, arc)
-                total_in += full.stat().st_size
+                # 跟踪文件用 git blob 的字节（与 raw.githubusercontent/jsDelivr/CNB
+                # 下载到的完全一致）：工作树是 checkout 出来的 CRLF，git blob 是 LF，
+                # 在线更新按清单 sha 逐文件比对，两边必须同源——否则全是假差异。
+                blob = subprocess.run(["git", "show", f"HEAD:{rel}"], capture_output=True,
+                                      cwd=str(ROOT)).stdout
+                payload = blob if blob else full.read_bytes()
+                zf.writestr(arc, payload)
+                total_in += len(payload)
             else:
                 zf.writestr(arc, data)
+                payload = data
                 total_in += len(data)
+            # 在线更新清单：与 zip 内容严格一致（git archive 会把 CRLF 归一成 LF，
+            # 用它生成的清单和实发文件 sha 对不上——v2.0.2.16 实测踩过）。
+            # 排除更新器不参与的部分：运行时 python/（FORBIDDEN）、cache/logs、
+            # 用户数据 configs/ 与 stealth.json（seed）——清单里就不能出现这些路径。
+            import hashlib
+            if (data is None and full in tracked
+                    and not rel.startswith(("python/", ".git/", "cache/", "logs/", "configs/",
+                                            ".update/", "update-manifest.json"))
+                    and rel != "stealth.json"):
+                manifest_files[rel] = {
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                    "size": len(payload),
+                }
 
     size = out.stat().st_size
     print(f"完成：原始 {total_in/1024/1024:.0f} MB -> 压缩 {size/1024/1024:.0f} MB")
+    # 发软件内更新清单（与 release_manifest.py 同格式，但以 zip 实际内容为准）
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
+                            cwd=str(ROOT)).stdout.strip()
+    manifest = {"format": 1, "version": ver, "commit": commit, "files": dict(sorted(manifest_files.items()))}
+    manifest_path = out.parent / "update-manifest.json"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"更新清单: {len(manifest_files)} 个文件 -> {manifest_path.name}")
     with zipfile.ZipFile(out) as zf:
         print("完整性检查:", "OK" if zf.testzip() is None else "损坏")
         names = zf.namelist()
