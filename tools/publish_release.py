@@ -186,6 +186,9 @@ def main() -> int:
     sha = zip_path.with_suffix(zip_path.suffix + ".sha256")
     if sha.is_file():
         assets.append(sha)
+    manifest = ROOT / "dist" / "update-manifest.json"
+    if manifest.is_file():
+        assets.append(manifest)  # 软件内自动更新按此清单逐文件下载
 
     slug = repo()
     name = args.name or f"coco-ww-GB {tag}"
