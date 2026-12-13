@@ -35,7 +35,7 @@ TOKEN_FILE = ROOT.parent / ".tokens" / "令牌填这里.txt"
 REPO = "Moore-king/coco-ww-GB"
 REPO_NAME = "coco-ww-GB"
 CNB_REPO = "Moore-king/coco-ww-GB"
-ATOMGIT_NS = "2501_92161420"
+ATOMGIT_NS = "Moore-king"
 INDEX_BRANCH = "update-index"
 MANIFEST_ASSET = "update-manifest.json"
 
