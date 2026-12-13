@@ -620,7 +620,7 @@ def patch_update_check() -> str:
                 from PySide6.QtCore import QTimer
 
                 def deferred(self):
-                    QTimer.singleShot(15000, lambda: current(self))
+                    QTimer.singleShot(8000, lambda: current(self))
                 deferred._sfw = True
                 deferred._sfw_original = current
                 MainWindow._startup_update_check = deferred
