@@ -66,6 +66,7 @@ INDEX_SOURCES = (
     "https://cdn.jsdelivr.net/gh/{repo}@{ref}/{path}",
     "https://fastly.jsdelivr.net/gh/{repo}@{ref}/{path}",
     "https://cnb.cool/{repo}/-/git/raw/{ref}/{path}",
+    "https://raw.atomgit.com/{repo}/raw/{ref}/{path}",
 )
 # 按顺序试; 每个文件都按清单里的 SHA256 校验, 所以备用源只管能不能下到
 FILE_SOURCES = (
@@ -73,6 +74,7 @@ FILE_SOURCES = (
     "https://cdn.jsdelivr.net/gh/{repo}@{commit}/{path}",
     "https://fastly.jsdelivr.net/gh/{repo}@{commit}/{path}",
     "https://cnb.cool/{repo}/-/git/raw/{commit}/{path}",
+    "https://raw.atomgit.com/{repo}/raw/{commit}/{path}",
 )
 USER_AGENT = "coco-ww-updater"
 TIMEOUT = 20
