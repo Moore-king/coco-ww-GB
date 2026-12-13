@@ -446,6 +446,68 @@ def install_window_sweep() -> str:
 # --------------------------------------------------------------------------
 # 12. 关闭启动时的自动更新检查
 # --------------------------------------------------------------------------
+def patch_auto_notify() -> str:
+    """启动/检查后的版本提示：有新版可跳转，无新版也提示（用户要求）。
+
+    coco 的 UpdateCard 与 ok-ww 同款（update_available_changed /
+    new_version_available 信号齐全），原生启动检查延迟后走同一链路。
+    """
+    try:
+        from ok.ui.qt.about.UpdateCard import UpdateCard
+    except Exception:  # pragma: no cover
+        return "missing"
+    if getattr(UpdateCard.__init__, "_sfw_notify", False):
+        return "already"
+
+    original = UpdateCard.__init__
+
+    def patched(self, current_version, pyappify_module, *args, **kwargs):
+        original(self, current_version, pyappify_module, *args, **kwargs)
+        try:
+            from ok.ui.qt.kit.feedback import show_toast
+
+            state = {"toast_shown": False}
+
+            def on_availability(available):
+                try:
+                    if available:
+                        state["toast_shown"] = False
+                        return
+                    if state["toast_shown"]:
+                        return
+                    state["toast_shown"] = True
+                    show_toast(self.window(), f"已是最新版本（{current_version}），无需更新。",
+                               title="检查更新", duration=4000)
+                except Exception:  # pragma: no cover
+                    logger.debug("stealthfw: up-to-date toast failed", exc_info=True)
+
+            def on_new_version(version):
+                try:
+                    window = self.window()
+                    about_tab = getattr(window, "about_tab", None)
+
+                    def go():
+                        try:
+                            window.switch_to(about_tab)
+                        except Exception:  # pragma: no cover
+                            logger.debug("stealthfw: switch to about failed", exc_info=True)
+
+                    show_toast(window, f"发现新版本 {version}（当前 {current_version}），"
+                                       "可一键增量更新。", title="应用更新", duration=0,
+                               action=("去更新", go))
+                except Exception:  # pragma: no cover
+                    logger.debug("stealthfw: new version toast failed", exc_info=True)
+
+            self.update_available_changed.connect(on_availability)
+            self.new_version_available.connect(on_new_version)
+        except Exception:  # pragma: no cover
+            logger.debug("stealthfw: auto notify not wired", exc_info=True)
+
+    patched._sfw_notify = True
+    UpdateCard.__init__ = patched
+    return "added"
+
+
 def patch_source_selector() -> str:
     """在「应用更新」卡片上补一个「更新源」下拉框（WWA 式）。
 
@@ -548,13 +610,18 @@ def patch_update_check() -> str:
 
             current = getattr(MainWindow, "_startup_update_check", None)
             if current is not None and not getattr(current, "_sfw", False):
+                # 启动自动检查改为**延迟 15 秒**执行（v2.0.2.19 起）——原生链路自带
+                # 「发现新版本」toast；延迟避开 UI 语言未落定时 gettext 被置 Failed。
+                from PySide6.QtCore import QTimer
+
                 def deferred(self):
-                    logger.info("stealthfw: startup update check deferred to the About page")
+                    QTimer.singleShot(15000, lambda: current(self))
                 deferred._sfw = True
                 deferred._sfw_original = current
                 MainWindow._startup_update_check = deferred
             patch_source_selector()
-            return "zip-update-card-on(startup-off)"
+            patch_auto_notify()
+            return "zip-update-card-on(startup-15s)"
         except Exception as error:  # pragma: no cover
             return f"zip-partial({type(error).__name__})"
 
