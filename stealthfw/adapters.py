@@ -446,6 +446,80 @@ def install_window_sweep() -> str:
 # --------------------------------------------------------------------------
 # 12. 关闭启动时的自动更新检查
 # --------------------------------------------------------------------------
+def patch_source_selector() -> str:
+    """在「应用更新」卡片上补一个「更新源」下拉框（WWA 式）。
+
+    coco 更新器的下载源是 5 个镜像（GitHub raw / jsDelivr×2 / CNB / AtomGit），
+    后端 ``pyappify.get_update_sources`` / ``set_update_source``（netloc）由本项目
+    实现：选择写进安装目录 ``update-settings.json``，下载与索引读取都会把所选源
+    排到最前，其余自动兜底。卡片构建完成后往 controls_layout 加下拉框。
+    """
+    try:
+        from ok.ui.qt.about.UpdateCard import UpdateCard
+    except Exception:  # pragma: no cover - UI 结构变化时静默跳过
+        return "missing"
+    if getattr(UpdateCard.__init__, "_sfw_source", False):
+        return "already"
+
+    original = UpdateCard.__init__
+    labels = {
+        "raw.githubusercontent.com": "GitHub",
+        "cdn.jsdelivr.net": "jsDelivr",
+        "fastly.jsdelivr.net": "jsDelivr（备用）",
+        "cnb.cool": "CNB（腾讯）",
+        "raw.atomgit.com": "AtomGit",
+    }
+
+    def patched(self, current_version, pyappify_module, *args, **kwargs):
+        original(self, current_version, pyappify_module, *args, **kwargs)
+        try:
+            from PySide6.QtWidgets import QLabel
+
+            from ok.ui.qt.kit.inputs import ComboBox
+            from pyappify import get_update_sources, set_update_source
+
+            info = get_update_sources()
+            hosts = list(info.get("sources") or [])
+            # 同名镜像（两个 jsDelivr）合并展示
+            options, host_of = [], {}
+            for h in hosts:
+                label = labels.get(h, h)
+                if label not in host_of:
+                    host_of[label] = h
+                    options.append(label)
+            if len(options) < 2:
+                return
+            combo = ComboBox(parent=self)
+            combo.addItem("自动")
+            options.insert(0, "自动")
+            for label in options[1:]:
+                combo.addItem(label)
+            chosen = info.get("selected") if info.get("chosen") else None
+            if chosen:
+                for idx, label in enumerate(options):
+                    if host_of.get(label) == chosen:
+                        combo.setCurrentIndex(idx)
+                        break
+
+            def on_change(index):
+                try:
+                    host = host_of.get(options[index], "") if index > 0 else ""
+                    set_update_source(host)
+                    logger.info("stealthfw: update source set to %s", host or "auto")
+                except Exception:  # pragma: no cover - 设置失败不阻塞界面
+                    logger.debug("stealthfw: set_update_source failed", exc_info=True)
+
+            combo.currentIndexChanged.connect(on_change)
+            self.controls_layout.addWidget(QLabel("更新源"))
+            self.controls_layout.addWidget(combo)
+        except Exception:  # pragma: no cover - 卡片结构异常时不阻塞
+            logger.debug("stealthfw: source selector not added", exc_info=True)
+
+    patched._sfw_source = True
+    UpdateCard.__init__ = patched
+    return "added"
+
+
 def patch_update_check() -> str:
     """按安装形态分流的更新入口控制。
 
@@ -479,6 +553,7 @@ def patch_update_check() -> str:
                 deferred._sfw = True
                 deferred._sfw_original = current
                 MainWindow._startup_update_check = deferred
+            patch_source_selector()
             return "zip-update-card-on(startup-off)"
         except Exception as error:  # pragma: no cover
             return f"zip-partial({type(error).__name__})"

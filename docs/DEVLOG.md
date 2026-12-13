@@ -8,6 +8,18 @@
 - 发版流程：release_manifest.py 出清单附件 + release_index.py 推 update-index 分支
   （GitHub+CNB），sync_mirrors.py 推三处源码。
 
+## v2.0.2.18 选源下拉 + AtomGit raw 源（2026-12-13）
+
+- pyappify/__init__ 新增 get_update_sources / set_update_source（netloc 写
+  update-settings.json，_source_ordered 重排下载与索引 URL），补 AtomGit raw
+  （raw.atomgit.com/{repo}/raw/{ref}/{path}——此前探测路径错误误判不可用）；
+- adapters patch_source_selector：UpdateCard 尾部挂「更新源」下拉（同名镜像合并展示）。
+
+## v2.0.2.17 文档修正版（2026-12-13）
+
+- README「更新策略」等过时表述更正为已恢复在线更新的现状；补两种手动方法；
+- QQ 群 1132126687 进 README 与 首次使用；AtomGit 地址随用户名统一改 Moore-king。
+
 ## v2.0.2.15 文档与文案修正（2026-12-12）
 
 - 功能与 v2.0.2.14 零差异：只修 cleanup 帮助语义、启动器空间提示、版本号排序说明。
@@ -78,7 +90,7 @@
 本文件是**开发记录**（技术细节、踩过的坑、每个开关的含义），不随发行包分发。
 面向使用者的说明在 `首次使用.txt`；版本历史在 `CHANGELOG.md`。
 
-当前集成版本：**v2.0.2.17**（上游基线 coco-ww v2.0.2，2026-12-12）
+当前集成版本：**v2.0.2.18**（上游基线 coco-ww v2.0.2，2026-12-12）
 
 ---
 
