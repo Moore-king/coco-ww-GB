@@ -71,6 +71,7 @@ def apply() -> str:
         ("mutex_owner", patch_mutex_owner),
         ("shortcut", patch_shortcut),
         ("overlay_class", patch_overlay_class),
+        ("window_title", patch_window_title),
         ("analytics", patch_analytics),
         ("legacy_input", patch_legacy_input),
         ("capture_jitter", patch_capture_jitter),
@@ -291,6 +292,55 @@ def patch_overlay_class() -> str:
         return "already"
     overlay._window_class_name = target
     return f"{original} -> {target}"
+
+
+# --------------------------------------------------------------------------
+# 6b. 窗口标题源头收敛（v3：Qt 层包装，根治版本号泄漏；移植自 OKWW-GB v3.8.30.22）
+# --------------------------------------------------------------------------
+def patch_window_title() -> str:
+    """包装 ``QWidget.setWindowTitle`` / ``QWindow.setTitle``：应用设置的任何
+    标题只要带产品关键词或版本号（``Recorder v2.0.2.21``）就换成中性名。
+
+    为什么巡检不够：Qt 内部始终持有原始标题串，换页签/窗口激活/FrameChanged
+    都会重设 native title——后台线程追着改永远慢一拍（OKWW-GB 2026-12-14
+    真机复盘：巡检在跑、单测全过，任务管理器里标题依旧带版本号）。在源头
+    把写入值换成中性名才是根治；``window_sweep`` 保留作兜底。
+
+    普通对话框标题（"错误"、"确认"）不含关键词/版本号，原样保留。
+    """
+    try:
+        from PySide6.QtGui import QWindow
+        from PySide6.QtWidgets import QWidget
+    except Exception:
+        return "no-qt"
+    neutral = setting("window.title") or naming.get("gui_title") or ""
+    if not neutral:
+        return "no-name"
+    from stealthfw.win_guard import _title_needs_disguise
+
+    done = []
+    for cls, method in ((QWidget, "setWindowTitle"), (QWindow, "setTitle")):
+        original = getattr(cls, method, None)
+        if original is None:
+            continue
+        if getattr(original, "_sfw", False):
+            continue
+
+        def wrapper(self, title, *args, _orig=original, _neutral=neutral, _check=_title_needs_disguise, **kwargs):
+            try:
+                if isinstance(title, str) and _check(title):
+                    title = _neutral
+            except Exception:
+                pass
+            return _orig(self, title, *args, **kwargs)
+
+        wrapper._sfw = True
+        wrapper.__name__ = method
+        setattr(cls, method, wrapper)
+        done.append(cls.__name__)
+    if not done:
+        return "already"
+    return f"guarded {'+'.join(done)} -> {neutral}"
 
 
 # --------------------------------------------------------------------------

