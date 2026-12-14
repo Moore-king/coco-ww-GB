@@ -240,7 +240,7 @@ def build(app_dir: str | None = None, force: bool = False) -> dict:
     os.makedirs(layout["root"], exist_ok=True)
     try:
         with open(os.path.join(layout["root"], _OWNER_FILE), "w", encoding="utf-8") as handle:
-            handle.write(SHADOW_OWNER + "\n")
+            handle.write(SHADOW_OWNER_HEX + "\n")
     except OSError as error:
         logger.debug("cannot write shadow owner: %s", error)
 
@@ -427,6 +427,11 @@ _IDENTITY_MARKERS = ("owner.txt", "app.json")
 _LINK_DIRS = ("app", "Lib", "DLLs", "Scripts", "tcl")
 _OWNER_FILE = "owner.txt"
 SHADOW_OWNER = "coco-ww-GB"
+# owner.txt 明文改成 hex 编码（v2.0.2.22，移植自 OKWW-GB v3.8.30.23）：翻目录的人
+# 不再一眼读出归属项目。必须是**项目级确定性值**（不是 per-install 随机）——它是
+# repair 防跨项目互删的锚点：同项目新旧影子都认得，OKWW 的影子是另一个 hex、
+# 互不误删。_owner() 同时接受旧明文（历史影子）与新 hex 两种格式。
+SHADOW_OWNER_HEX = SHADOW_OWNER.encode("utf-8").hex()
 # 只用于“加 owner.txt 之前”的老目录，是冻结值，**不要随主线升级改掉**：
 # 新目录从 v2.0.2.9 起都带 owner.txt，以后升到 v3/v4 仍靠 owner 认领；
 # 老 v2.0.2 目录还要靠这条。改成新版本号会让老目录重新变成“无主”。
@@ -493,12 +498,18 @@ def _legacy_version(path: str) -> str:
 
 
 def _owner(path: str) -> str:
-    """影子建的时候写入的项目标识；老影子没有这个文件。"""
+    """影子建的时候写入的项目标识；老影子没有这个文件。
+
+    返回值归一化为明文（hex 格式解码），调用方继续拿它和 SHADOW_OWNER 比较。
+    """
     try:
         with open(os.path.join(path, _OWNER_FILE), "r", encoding="utf-8") as handle:
-            return handle.read().strip()
+            raw = handle.read().strip()
     except OSError:
         return ""
+    if raw == SHADOW_OWNER_HEX:
+        return SHADOW_OWNER
+    return raw
 
 
 # 两个项目共用同一套 stealthfw：加载器按 seed 从固定六选一池里取。
