@@ -15,9 +15,28 @@ coco-ww-GB 版本 = <coco-ww 上游版本>.<两位修订位>
 - 到 `.99` 就不允许再往上加，必须升上游版本（规则实现在 `tools/version_rule.py`，CI 会校验写法）；
 - 修订位**只在本项目内**有意义，不表示任何上游改动。
 
-当前版本：**v2.0.2.24**（上游基线 coco-ww v2.0.2，2026-12-12）
+当前版本：**v2.0.3.0**（上游基线 coco-ww v2.0.3，2026-12-15）
 
 ---
+
+## v2.0.3.0 — 2026-12-15
+
+**同步上游 coco-ww v2.0.3**（修订位按规则归零）：
+
+- 上游 v2.0.2 → v2.0.3 的战斗/跑轴功能全部合入：终焉矩阵出分模型
+  （新增 matrix_model/matrix_cards/damage_profile）、跑轴复盘新增 gamelog、
+  MacroKit 看门狗认结算画面提前交回、队伍详情/深塔/海墟/轴目录等 22 处改进，
+  共 26 个功能文件（21 改动 + 4 新增中的 ok/ui 2 个）。这些文件 GB 此前未改，
+  按手册 §12 直接覆盖，并与上游逐字节核对一致。
+- 同步上游 13 个测试文件；**未同步** `test_about_tab.py` / `test_pyproject.py`：
+  它们断言上游专属的群号/github 链接/pyproject.toml，与 GB 口径不符。
+- **保留 GB 适配，未被上游覆盖**：config.py 的 download 链接仍指 GB 自己的
+  Release（带隐蔽层）；关于页不引入上游 QQ 群卡片（GB 群号 1132126687 仍在
+  README/首次使用），github 链接保留指向 ok-oldking（不重复列自己）；
+  pyappify 更新器、release 工具、workflows、.gitignore、configs/_ok.json 等
+  GB 适配文件全部保留。
+- 全量测试 `python/python.exe -X utf8 -m unittest discover -s tests` **870 项全绿**。
+- 隐蔽层/影子/单启动器换 seed 逻辑本次未动（§9 交叉核对）。
 
 ## v2.0.2.24 — 2026-12-15
 

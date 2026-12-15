@@ -1,3 +1,18 @@
+## v2.0.3.0 同步上游 coco-ww v2.0.3（2026-12-15）
+
+- 对照点：GB 提交 762867d（"同步上游 coco-ww v2.0.2 原版 18 文件"）的 src/ 即
+  上游 v2.0.2 精确快照。以它为 baseline 与原版 v2.0.3 精确 diff，得出上游改动
+  22 文件 + 新增 4 文件（damage_profile/matrix_cards/matrix_model/gamelog）。
+- 冲突检查：这 22 个文件在 GB 的 762867d 之后**均未被本项目改过**，按 §12 可直接覆盖；
+  反向确认 pyappify/__init__.py、tools/release_*、workflows 等是 GB 适配，保留不动。
+- 4 个双方都改的文件：config.py（改版本号 v2.0.3.0，保留 GB 的 download 链接，
+  不引入上游群卡片，github 保留 ok-oldking）；README.md/.gitignore/configs/_ok.json
+  保留 GB 版（上游改动对 GB 不适用 / 属用户数据）。
+- 同步测试：13 个上游测试；剔除 test_about_tab.py（断言上游群号/github）+ 
+  test_pyproject.py（需 GB 没有的 pyproject.toml）——它们测的是 GB 刻意不采用的配置。
+- 验证：全量 unittest 870 项全绿（首次 878 项中 5 失败均来自上述 2 个专属测试，
+  剔除后干净）。功能文件与上游 v2.0.3 逐字节归一一致。
+
 ## v2.0.2.24 单启动器 + 每次启动自动换身份（重做 .23 双启动器方案）（2026-12-15）
 
 - 按维护者要求：发行包有且只有一个启动器「启动 coco-ww (隐蔽模式).bat」，删除
