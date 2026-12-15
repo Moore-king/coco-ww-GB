@@ -1,3 +1,14 @@
+## v2.0.2.23 换seed启动器（一次启动 = 一套全新身份）（2026-12-15）
+
+- 包根新增「换seed启动器.bat」+ seed_rotator.py（移植自 OKWW-GB v3.8.30.24，
+  路径按 coco 布局适配：app 目录 = 安装根，stealth.json/stealth_shadow.txt 在根）。
+- 流程：psutil 按 exe 完整路径精确杀上次宿主 → stealthfw.cleanup_others 清扫
+  全部位置池旧影子（结构识别不依赖 seed、owner hex 锚点与 OKWW-GB 互不误删、
+  junction 安全、in-use 保护）→ 新 32hex seed 写 stealth.json → 调隐蔽模式启动器，
+  repair 二次清扫兜底。stealthfw 不可用降级定点删除。--no-launch 测试参数。
+- 本机实测：--no-launch 真实轮换（旧影子 a664cf76 删除、seed 更换、9 键保留）
+  → 二次 sweep 空（幂等）；bat 纯 ASCII + 严格 CRLF。
+
 ## v2.0.2.16 恢复软件内自动更新，源指向本项目（2026-12-13）
 
 - 更新器沿用上游自研后端（逐文件 sha256 下载），REPO 改指 Moore-king/coco-ww-GB，
@@ -90,7 +101,7 @@
 本文件是**开发记录**（技术细节、踩过的坑、每个开关的含义），不随发行包分发。
 面向使用者的说明在 `首次使用.txt`；版本历史在 `CHANGELOG.md`。
 
-当前集成版本：**v2.0.2.22**（上游基线 coco-ww v2.0.2，2026-12-12）
+当前集成版本：**v2.0.2.23**（上游基线 coco-ww v2.0.2，2026-12-12）
 
 ---
 
