@@ -1,3 +1,17 @@
+## v2.0.2.24 单启动器 + 每次启动自动换身份（重做 .23 双启动器方案）（2026-12-15）
+
+- 按维护者要求：发行包有且只有一个启动器「启动 coco-ww (隐蔽模式).bat」，删除
+  .23 的「换seed启动器.bat」；seed_rotator.py 改为被主启动器调用的模块（rotate()）。
+- 每次双击唯一启动器：提权后先调 rotate()（关上次宿主→cleanup_others 清扫旧影子
+  →写新 32hex seed），再把参数透传 stealth_run.ps1；repair 用新 seed 重建影子+启动。
+  -Restore/-Purge 不换 seed。CMD 纯 ASCII+CRLF，%CD% 传路径（避开 %~dp0 尾反斜杠坑）。
+- 修正过时文案：coco 自动更新其实没关（zip 安装保留更新卡片+启动检查；仅 git 检出
+  开发机禁用）。同步改 首次使用.txt / README(已对) / publish_release.py 模板 /
+  KNOWN-ISSUES.md / 发行说明。
+- 本机实测：rotate() 独立测试（seed 换、9 键保留、二次 sweep 空）；测试副本跑
+  -NoLaunch 全链路（轮换生效、参数透传、退出码透传）、-Restore 不换 seed。
+  UAC 提权弹窗未真点（非交互 shell 拦截，如实标注）。
+
 ## v2.0.2.23 换seed启动器（一次启动 = 一套全新身份）（2026-12-15）
 
 - 包根新增「换seed启动器.bat」+ seed_rotator.py（移植自 OKWW-GB v3.8.30.24，
@@ -101,7 +115,7 @@
 本文件是**开发记录**（技术细节、踩过的坑、每个开关的含义），不随发行包分发。
 面向使用者的说明在 `首次使用.txt`；版本历史在 `CHANGELOG.md`。
 
-当前集成版本：**v2.0.2.23**（上游基线 coco-ww v2.0.2，2026-12-12）
+当前集成版本：**v2.0.2.24**（上游基线 coco-ww v2.0.2，2026-12-12）
 
 ---
 

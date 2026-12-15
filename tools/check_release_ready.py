@@ -128,10 +128,10 @@ def main() -> int:
         check("zip 完整性", zf.testzip() is None)
         check("含 python/python.exe", "coco-ww-GB/python/python.exe" in names)
         root_bats = [n for n in names if n.count("/") == 1 and n.endswith(".bat")]
-        # v2.0.2.23 起：换seed启动器.bat 是维护者同意的第二个入口（对标 OKWW-GB 例外登记）
-        check("根目录启动器白名单",
-              sorted(root_bats) == sorted(["coco-ww-GB/启动 coco-ww (隐蔽模式).bat",
-                                           "coco-ww-GB/换seed启动器.bat"]), str(root_bats))
+        # v2.0.2.24 起：有且只有一个启动器——换身份并入隐蔽模式启动器默认行为，
+        # .23 的第二个「换seed启动器.bat」已被维护者否决删除。
+        check("根目录启动器白名单（仅一个）",
+              root_bats == ["coco-ww-GB/启动 coco-ww (隐蔽模式).bat"], str(root_bats))
         for need in ("首次使用.txt", "NOTICE.md", "LICENSE.txt", "config.py", "stealthfw/adapters.py"):
             check(f"含 {need}", f"coco-ww-GB/{need}" in names)
         leaked = [n for n in names if package_leak(n)]
