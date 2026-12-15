@@ -166,11 +166,32 @@ def _generate_new_seed() -> None:
         print(f"        写入失败: {error}（本次沿用旧 seed）")
 
 
+def _remove_legacy_launcher() -> None:
+    """清理 .23 遗留的第二个启动器「换seed启动器.bat」。
+
+    coco 的更新清单从 zip 生成，旧 bat 不在新版清单里也不会被自动删除，
+    所以从 .23 更新上来的老用户本地会残留这个旧入口。只删这一个特定文件名
+    （且仅在确认是旧启动器时删），确保发行包有且只有一个启动器。
+    """
+    legacy = os.path.join(INSTALL_ROOT, "换seed启动器.bat")
+    if not os.path.isfile(legacy):
+        return
+    try:
+        with open(legacy, "rb") as handle:
+            head = handle.read(512)
+        if b"seed_rotator.py" in head and b"Chain: this bat" in head:
+            os.remove(legacy)
+            print("  [cleanup] 已删除 .23 遗留的第二个启动器")
+    except OSError:
+        pass
+
+
 def rotate() -> None:
     """换身份三步：关旧宿主 → 清旧影子 → 换新 seed。由主启动器调用。"""
     print()
     print("  ===== 每次启动换身份 =====")
     print()
+    _remove_legacy_launcher()
     _kill_previous(_read_shadow_exe())
     _sweep_old_shadows()
     _generate_new_seed()
