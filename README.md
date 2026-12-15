@@ -184,7 +184,7 @@ coco-ww-GB 版本 = <上游 coco-ww 版本>.<两位修订位>
 
 ## 反馈与更新
 
-- **下载**：只在 [Releases](https://github.com/Moore-king/coco-ww-GB/releases) 发布整包；没有自动更新，也没有其他下载渠道。
+- **下载**：整包只在 [Releases](https://github.com/Moore-king/coco-ww-GB/releases) 发布，没有其他下载渠道；软件内有自动更新（见上文「更新策略」，从本项目仓库 / CNB / AtomGit 拉）。
 - **反馈问题**：[提 Issue](https://github.com/Moore-king/coco-ww-GB/issues/new/choose)，请附上：版本号（窗口标题最后一段）、复现步骤、`logs\` 下最新日志；任务报错再加跑轴记录导出的反馈包。
 - **更新日志**：[CHANGELOG.md](CHANGELOG.md)，每个版本改了什么、版本号怎么排都在里面。
 - **上游动向**：[wk321425/coco-ww](https://github.com/wk321425/coco-ww) 发新版后，本仓库按它的文件清单手动同步，不跟随自动更新。
