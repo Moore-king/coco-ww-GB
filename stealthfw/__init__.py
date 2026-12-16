@@ -100,6 +100,7 @@ DEFAULTS: dict = {
         "log_page": True,
         "mutex_owner": True,
         "shortcut": True,
+        "settings_cleanup": True,
         "overlay_class": True,
         "analytics": True,
         "legacy_input": True,

@@ -67,7 +67,7 @@ BASIC_GROUP_DEVELOPER = 'Developer'
 BASIC_GROUP_BLUR = 'Blur'
 
 _basic_options_default = {
-    'Auto Start Game When App Starts': False,
+    'Auto Start Game When App Starts': True,
     'Exit App when Game Exits': False,
     'Auto Resize Game Window': True,
     'Mute Game while in Background': False,

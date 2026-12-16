@@ -1,3 +1,16 @@
+## v2.0.3.01 自动启动游戏门禁 + 死设置清理（2026-12-16，与 okwwgb 同步）
+
+- 门禁: ok/core/start_controller.py 新增 _may_launch_game, 开关关闭且游戏未运行时
+  _do_start 不代启, 提示手动启动; 任务内 start_device 重启路径不受影响。
+- 默认值: ok/util/GlobalConfig.py Auto Start Game When App Starts False->True。
+- 死设置: stealthfw/adapters.py 新增 cleanup_launcher_settings, 挂在 adapters.apply
+  (install 阶段, 先于 config.py 导入——预创建 ConfigOption 快照坑, 见 OKWW 手册 §10);
+  KILL_LAUNCHER_AFTER_START 标记 hidden。pyappify 为精简版, 启动器组/快捷方式开关
+  天然不出现, 无需额外处理。
+- i18n zh_CN po/mo: 开关标签语义 + 新提示语(自写 mo 编译器重建 704 条, 回读校验 PASS)。
+- 登记表: tools/host_patches/ 新建(基线 coco-ww v2.0.3 git 2a1d70e), 4 条目 sha 核对。
+- 验证: 真实顺序复现(apply -> config 导入 -> 注册)全 PASS。
+
 ## v2.0.3.00 同步上游 coco-ww v2.0.3（2026-12-15）
 
 - 对照点：GB 提交 762867d（"同步上游 coco-ww v2.0.2 原版 18 文件"）的 src/ 即

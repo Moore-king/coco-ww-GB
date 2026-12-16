@@ -72,6 +72,7 @@ def apply() -> str:
         ("logger", patch_logger),
         ("mutex_owner", patch_mutex_owner),
         ("shortcut", patch_shortcut),
+        ("settings_cleanup", cleanup_launcher_settings),
         ("overlay_class", patch_overlay_class),
         ("window_title", patch_window_title),
         ("window_icon", patch_window_icon),
@@ -279,6 +280,28 @@ def patch_shortcut() -> str:
     create_shortcut._sfw_original = current
     pyappify.create_shortcut = create_shortcut
     return overrides["name"]
+
+
+def cleanup_launcher_settings() -> str:
+    """隐藏依附原版 pyappify 启动器的"启动后关闭启动器"开关（okwwgb 同步）。
+
+    coco-ww 的 pyappify 是精简版（无 create_shortcut/启动器 API），「应用启动器」
+    组与快捷方式开关本来就不会出现；但 Basic Options 的「启动后关闭启动器」
+    （KILL_LAUNCHER_AFTER_START）没有启动器进程可关，纯死项，标记 hidden
+    （2026-12-16 维护者确认，与 okwwgb 同步）。
+
+    必须在 install() 阶段（adapters.apply）执行，不能放 configure()：
+    config.py 在 configure 之前导入并预创建 basic_config_option
+    （config.py:131 create_basic_options 快照），OK 初始化会先注册这个旧对象，
+    register_basic_options 复用它——configure 时点打补丁拦不住那条 UI 路径
+    （okwwgb 2026-12-16 真机实证，同源结构）。
+    """
+    from ok.util import GlobalConfig
+
+    if getattr(GlobalConfig._basic_options_type.get(GlobalConfig.KILL_LAUNCHER_AFTER_START), 'hidden', False):
+        return "already"
+    GlobalConfig._basic_options_type[GlobalConfig.KILL_LAUNCHER_AFTER_START] = {'hidden': True}
+    return "launcher-options-off"
 
 
 # --------------------------------------------------------------------------

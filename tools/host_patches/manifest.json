@@ -1,0 +1,30 @@
+{
+  "_readme": "coco-ww-GB 对上游 coco-ww 原文件的改动登记表(与 OKWW-GB 同一纪律: 同步上游绝不能丢失这些改动)。base_sha1 = 打补丁时上游文件内容哈希(基线 coco-ww v2.0.3, git 2a1d70e), 上游若改了同文件需人工移植后更新本表。stealthfw/ 为本项目自有层, 不在此表。",
+  "base_upstream": "coco-ww v2.0.3 (git 2a1d70e)",
+  "patches": [
+    {
+      "path": "ok/core/start_controller.py",
+      "base_sha1": "27a7a780704a9ff8e401fcaa2b6919d23fe79c54",
+      "patched_sha1": "3a0984d55051da8ef9522e9becdd671a5f40cc89",
+      "note": "自动启动游戏门禁(与 okwwgb 同步 2026-12-16): _may_launch_game 读 Basic Options 开关, 关闭时游戏未运行则 _do_start 不代启游戏, 提示手动启动(任务运行中直接调 start_device 的重启路径不受影响)"
+    },
+    {
+      "path": "ok/util/GlobalConfig.py",
+      "base_sha1": "b3371a70f7e3592ba14480f82cfffb686b3e4773",
+      "patched_sha1": "5fed9aae4c6ec18bcbc7a0ff133ce61c710c1b47",
+      "note": "Auto Start Game When App Starts 默认 False->True(维护者 2026-12-16 要求, 与 okwwgb 同步): 发行包新用户默认自动启动游戏"
+    },
+    {
+      "path": "i18n/zh_CN/LC_MESSAGES/ok.po",
+      "base_sha1": "2ad1036f1928a4c9a25160b4f51935ee6dd7be21",
+      "patched_sha1": "7724af3f1fa73c1204d99943cb5433531ee705bf",
+      "note": "gettext 文案: Auto Start Game When App Starts -> 自动启动游戏(配合门禁语义); 新增 msgid Game is not running. Please start the game manually! -> 游戏未运行，请先手动启动游戏。注意: 设置页标签走 Qt 内嵌 .qm, 本 po 改动只影响 OK.tr() 链路"
+    },
+    {
+      "path": "i18n/zh_CN/LC_MESSAGES/ok.mo",
+      "base_sha1": "4e0a1386b8436331e8be8fefdc99ad5db9bc7ef0",
+      "patched_sha1": "5380f8cbec6be44284360721111e82686c3b9b61",
+      "note": "ok.po 的编译产物(自写 GNU mo 编译器重建, 704 条, gettext 回读校验 PASS)"
+    }
+  ]
+}
