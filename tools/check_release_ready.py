@@ -147,6 +147,29 @@ def main() -> int:
         hits = [w for w in PUBLIC_BAD_WORDS if w in body]
         check("发布说明无开发内部词", not hits, ", ".join(hits))
 
+    # dist 保留最近 4 版发行包（与 OKWW-GB 同策略，2026-12-17 维护者要求：
+    # 旧版包是资源事故恢复的生命线，禁止"只留最新"删旧包；旧包必须配对 sha）。
+    import re as _re
+    dist = ROOT / "dist"
+    zips = sorted(
+        (m.group(1), p)
+        for p in dist.glob("coco-ww-GB_v*_share.zip")
+        if (m := _re.match(r"coco-ww-GB_(v.+)_share\.zip", p.name))
+    )
+    KEEP_N = 4
+    keep = {v for v, _ in zips[-KEEP_N:]}
+    if version not in keep:
+        check("dist 保留最近 4 版", False, f"当前版本 {version} 的 zip 不在 dist/")
+    else:
+        keep.add(version)
+    unpaired = [p.name for v, p in zips if v in keep
+                and not p.with_suffix(".zip.sha256").exists()]
+    check("dist 旧版包 sha 配对", not unpaired, ", ".join(unpaired[:6]))
+    stale = [p.name for v, p in zips if v not in keep]
+    stale += [p.name for p in dist.glob("*.sha256")
+              if not any(p.name.startswith(f"coco-ww-GB_{v}_share.zip") for v in keep)]
+    check("dist 保留最近 4 版（超期清理提醒）", not stale, ", ".join(stale[:6]))
+
     return report()
 
 

@@ -105,7 +105,12 @@ DEFAULTS: dict = {
         "analytics": True,
         "legacy_input": True,
         "capture_jitter": True,
+        "task_wait_jitter": True,
         "window_sweep": True,
+    },
+    "behavior": {
+        "task_wait_min_wait": 2.0,
+        "task_wait_max_extra": 0.25,
     },
     "shadow": {
         "enabled": True,

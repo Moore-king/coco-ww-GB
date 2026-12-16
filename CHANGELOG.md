@@ -15,7 +15,22 @@ coco-ww-GB 版本 = <coco-ww 上游版本>.<两位修订位>
 - 到 `.99` 就不允许再往上加，必须升上游版本（规则实现在 `tools/version_rule.py`，CI 会校验写法）；
 - 修订位**只在本项目内**有意义，不表示任何上游改动。
 
-当前版本：**v2.0.3.01**（上游基线 coco-ww v2.0.3，2026-12-15）
+当前版本：**v2.0.3.02**（上游基线 coco-ww v2.0.3，2026-12-15）
+
+## v2.0.3.02 — 2026-12-17
+
+**任务等待随机化 + 隐蔽层自检**（自 OKWW-GB v3.8.31.01/.02 同款移植，零宿主
+文件改动；发布待维护者审核）：
+
+- **任务等待随机化**：stealthfw 层 `task_wait_jitter`——所有任务的衔接等待汇于
+  `TaskExecutor.sleep`，对 ≥2s 的等待只加不减放大 0~25%（功能性等待不会被缩短）；
+  debug 模式保持精确；幅度/阈值由 stealth.json `behavior.*` 可调（0 = 关闭）。
+  与输入侧 human_delay、采集节拍 capture_jitter 组成三层节奏随机化；
+- **自检工具**：新增 `tools/stealth_selfcheck.py`（轻量版）——stealth.json 配置
+  静态检查 + adapters.apply 真实执行逐层断言（12 层无 failed + 确定性层精确
+  状态），18 项；必须用内置运行时跑；
+- `check_release_ready.py` 新增 **dist 保留最近 4 版**发行包检查（旧包必须配对
+  .sha256，与 OKWW-GB 同策略——旧版包是资源事故恢复的生命线）。
 
 ---
 

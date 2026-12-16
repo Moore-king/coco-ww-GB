@@ -22,6 +22,7 @@
 ``analytics``         ``ok.util.Analytics.Analytics.__init__`` 置空          遥测上报
 ``legacy_input``      ``user32.BlockInput`` / ``genshin.SendInput`` 替换     旧后端的 ``BlockInput`` 特征
 ``capture_jitter``    ``BaseCaptureMethod.get_frame`` 包一层计数            采集节拍过于规律
+``task_wait_jitter``  ``TaskExecutor.sleep`` 只加不减放大衔接等待        任务编排等待节拍规律
 ``window_sweep``      后台线程周期扫描自身窗口                               主窗/覆盖层标题与截屏排除
 ``update_check``      ``MainWindow._startup_update_check`` 置空              启动时的自动更新联网检查
 ``dc_cleanup``        ``bitblt_utils.try_delete_dc`` 加超时兜底              退出时 DeleteDC 偶发卡死
@@ -79,6 +80,7 @@ def apply() -> str:
         ("analytics", patch_analytics),
         ("legacy_input", patch_legacy_input),
         ("capture_jitter", patch_capture_jitter),
+        ("task_wait_jitter", patch_task_wait_jitter),
         ("window_sweep", install_window_sweep),
         ("update_check", patch_update_check),
         ("dc_cleanup", patch_dc_cleanup),
@@ -517,6 +519,50 @@ def patch_capture_jitter() -> str:
     get_frame._sfw = True
     get_frame._sfw_original = current
     BaseCaptureMethod.get_frame = get_frame
+    return "wrapped"
+
+
+# --------------------------------------------------------------------------
+# 9b. 任务等待随机化（只加不减：任务编排层的衔接等待节奏）
+# --------------------------------------------------------------------------
+def patch_task_wait_jitter() -> str:
+    """包装 ``TaskExecutor.sleep``：对较长的任务衔接等待只加不减地放大随机量。
+
+    所有任务的衔接等待都汇于 ``TaskExecutor.sleep``——固定节拍的等待本身就是
+    可识别特征（输入侧已有 input_guard human_delay，采集节拍已有 capture_jitter，
+    这里补齐任务编排层）。只加不减：功能性等待不会被缩短，任务逻辑没有硬性
+    上限风险；debug_mode 保持精确（调试需要确定性）；短等待不抖
+    （behavior.task_wait_min_wait，默认 2s）。幅度可调
+    （behavior.task_wait_max_extra，默认 25%，0=关闭）。与 OKWW-GB v3.8.31.01
+    同款移植（2026-12-17）。
+    """
+    import random as _random
+    from ok.task.TaskExecutor import TaskExecutor
+
+    current = TaskExecutor.sleep
+    if getattr(current, "_sfw", False):
+        return "already"
+
+    rng = _random.Random()
+
+    def sleep(self, timeout: float):
+        try:
+            if timeout and not getattr(self, "debug_mode", False):
+                # 注意不能用 `setting(...) or 默认值`——0 是合法配置（关掉抖动/
+                # 阈值归零），会被 falsy 吞掉回退到默认（OKWW v3.8.31.01 实测踩坑）
+                min_raw = setting("behavior.task_wait_min_wait")
+                min_wait = 2.0 if min_raw is None else float(min_raw)
+                extra_raw = setting("behavior.task_wait_max_extra")
+                max_extra = 0.25 if extra_raw is None else float(extra_raw)
+                if timeout >= min_wait and max_extra > 0:
+                    timeout = timeout + timeout * rng.uniform(0.0, max_extra)
+        except Exception:
+            logger.debug("task wait jitter skipped", exc_info=True)
+        return current(self, timeout)
+
+    sleep._sfw = True
+    sleep._sfw_original = current
+    TaskExecutor.sleep = sleep
     return "wrapped"
 
 
