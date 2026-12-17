@@ -188,6 +188,17 @@ def main() -> int:
         assets.append(sha)
     manifest = ROOT / "dist" / "update-manifest.json"
     if manifest.is_file():
+        # 防错配（v2.0.3.04 事故，2026-12-17）：manifest 按最近一次构建生成，
+        # 发布历史 tag 时会盲取到别的版本的清单——version 必须与 tag 一致。
+        try:
+            mdata = json.loads(manifest.read_text(encoding="utf-8"))
+        except ValueError as error:
+            raise SystemExit(f"dist/update-manifest.json 不是合法 JSON: {error}")
+        if mdata.get("version") != tag:
+            raise SystemExit(
+                f"dist/update-manifest.json 是 {mdata.get('version')} 的清单，与要发布的 {tag} 不符。\n"
+                f"请先用对应 tag 的源码重新构建（build_share_zip 会按构建生成清单），\n"
+                f"或删除该文件跳过清单附件。")
         assets.append(manifest)  # 软件内自动更新按此清单逐文件下载
 
     slug = repo()
