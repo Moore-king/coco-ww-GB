@@ -554,7 +554,17 @@ def patch_task_wait_jitter() -> str:
                 min_wait = 2.0 if min_raw is None else float(min_raw)
                 extra_raw = setting("behavior.task_wait_max_extra")
                 max_extra = 0.25 if extra_raw is None else float(extra_raw)
-                if timeout >= min_wait and max_extra > 0:
+                long_raw = setting("behavior.task_wait_long_min")
+                long_min = 5.0 if long_raw is None else float(long_raw)
+                lextra_raw = setting("behavior.task_wait_long_extra")
+                long_extra = 0.35 if lextra_raw is None else float(lextra_raw)
+                if timeout >= long_min and long_extra > 0:
+                    # 超长档（v2.0.3.04，自 OKWW v3.8.31.05 同款移植）：[long_min,
+                    # inf) 的纯流程等待加 0~35%——战斗内几乎无 >=5s 等待，此档
+                    # 不影响自动战斗节奏。
+                    factor = min(rng.betavariate(1.2, 4.0) * 0.6, 1.0)
+                    timeout = timeout + timeout * factor * long_extra
+                elif timeout >= min_wait and max_extra > 0:
                     # Beta(1.2, 4) 偏左重尾：多数只加 5% 左右，偶尔顶到上限
                     factor = min(rng.betavariate(1.2, 4.0) * 0.6, 1.0)  # 截断到上限
                     timeout = timeout + timeout * factor * max_extra
