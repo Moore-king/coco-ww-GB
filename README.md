@@ -5,7 +5,7 @@
   <p>
     <img alt="platform" src="https://img.shields.io/badge/platform-Windows-blue">
     <img alt="license" src="https://img.shields.io/badge/license-AGPL--3.0-green">
-    <img alt="upstream" src="https://img.shields.io/badge/upstream-coco--ww%20v2.0.2-orange">
+    <img alt="upstream" src="https://img.shields.io/badge/upstream-coco--ww%20v2.0.3-orange">
     <img alt="release" src="https://img.shields.io/github/v/release/Moore-king/coco-ww-GB?label=release">
     <img alt="downloads" src="https://img.shields.io/github/downloads/Moore-king/coco-ww-GB/total?label=downloads">
     <img alt="issues" src="https://img.shields.io/github/issues/Moore-king/coco-ww-GB">
@@ -27,7 +27,7 @@
 
 **鸣潮自动化工具 coco-ww 的便携整合包**：自带 Python 运行时、队伍工坊，以及一层让程序不像 coco-ww 的运行时处理。解压到英文目录、双击一个 bat 就能用，不写注册表，不依赖你电脑上已装的 coco-ww。
 
-- 游戏逻辑、角色代码、队伍工坊、跑轴记录**与上游 v2.0.2 一致**（`config.py` 只改了版本号和下载链接）；
+- 游戏逻辑、角色代码、队伍工坊、跑轴记录**与上游 v2.0.3 一致**（`config.py` 只改了版本号和下载链接）；
 - 运行时处理：进程名、窗口、输入与磁盘痕迹做了适配，开关和实现见 [NOTICE.md](NOTICE.md)；
 - 做成便携整合包：自带运行时，解压到英文目录、双击一个 bat 就能用，不写注册表；
 - 加了一个启动器，负责提权、核对运行环境、跑 12 项预检，再拉起主程序；
@@ -152,11 +152,13 @@ coco-ww-GB/
 ## 构建发行包
 
 ```powershell
-python tools\build_share_zip.py      # → dist\coco-ww-GB_v<版本>_share.zip
-certutil -hashfile dist\coco-ww-GB_v<版本>_share.zip SHA256 > dist\coco-ww-GB_v<版本>_share.zip.sha256
-python tools\check_release_ready.py  # 发布前自检：版本/仓库/包/校验
-python tools\publish_release.py --insecure
+python\python.exe tools\build_share_zip.py      # 必须用内置运行时
+python\python.exe tools\check_release_ready.py  # 发布前自检：版本/仓库/包/校验/发行说明/dist 保留
+python\python.exe tools\publish_release.py      # 发布正文取 docs\release-notes\<tag>.md
 ```
+
+发版说明写在 `docs\release-notes\<版本>.md`（面向用户的干净措辞，不含内部实现细节）；
+`check_release_ready.py` 会对发行说明与 dist 保留策略（最近 4 版）做硬检查。
 
 打包以 `git ls-files` 为白名单，另加 `python/` 运行时；剔除日志、缓存、截图、`__pycache__`、本机运行状态文件；默认关闭自动快捷方式。
 
@@ -170,7 +172,7 @@ coco-ww-GB 版本 = <上游 coco-ww 版本>.<两位修订位>
 修订位固定两位，避免网页按字符串排序时 `.10` 排到 `.9` 上面；只在本仓库有意义。
 到 `.99` 不允许再加第三位，必须升上游版本。规则实现在 `tools/version_rule.py`。
 
-当前：**v2.0.3.01**（上游基线 coco-ww v2.0.3，2026-12-15 同步）。完整历史见 [CHANGELOG.md](CHANGELOG.md)。
+当前：**v2.0.3.03**（上游基线 coco-ww v2.0.3，2026-12-15 同步）。完整历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 协议与致谢
 
