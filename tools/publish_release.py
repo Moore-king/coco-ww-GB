@@ -51,13 +51,11 @@ import version_rule  # noqa: E402  版本号规则的唯一实现
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.github.com"
 
-RELEASE_TIPS = """---
-
-## 下载与使用
+RELEASE_TIPS = """## 下载与使用
 
 1. 在本页下载最新的压缩包 `coco-ww-GB_{tag}_share.zip`。
-2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。
-3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置（stealth.json、configs）不会被更新覆盖。
+2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，按里面的步骤启动。启动器会自动提权、核对运行环境并跑一遍预检。
+3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置和用户数据不会被更新覆盖。
 
 ## 关于 `.sha256` 文件
 
@@ -98,12 +96,27 @@ def repo() -> str:
     return found.group(1)
 
 
+# 发布正文（notes + 固定提示拼接后）的内部词黑名单——check_release_ready 只查
+# 发行说明文件，固定提示段 RELEASE_TIPS 的词不在其中，曾漏检（2026-12-17）。
+BODY_BAD_WORDS = ("隐蔽", "stealth.json", "stealthfw", "宿主", "补丁",
+                  "host_patches", "pyappify", "junction", "零宿主")
+
+
+def check_body_words(body: str) -> None:
+    hits = [w for w in BODY_BAD_WORDS if w in body]
+    if hits:
+        raise SystemExit(f"发布正文含内部词 {hits}——请先修正 RELEASE_TIPS / 发行说明")
+
+
 def release_body(tag: str, slug: str = "") -> str:
     # 优先用 docs/release-notes/<tag>.md（面向用户的干净版本）；
     # 没有才退回 CHANGELOG 对应小节（开发细节多，不适合直接放发布页）。
     note = ROOT / "docs" / "release-notes" / f"{tag}.md"
     if note.is_file():
-        return note.read_text(encoding="utf-8").strip() + "\n\n" + RELEASE_TIPS.replace("{tag}", tag)
+        lines = note.read_text(encoding="utf-8").strip().splitlines()
+        if lines and lines[0].startswith("# "):
+            lines = lines[1:]  # 去掉 H1——Release 页标题已有版本号，重复
+        return "\n".join(lines).strip() + "\n\n" + RELEASE_TIPS.replace("{tag}", tag)
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     lines = text.splitlines()
     start = None
@@ -204,6 +217,7 @@ def main() -> int:
     slug = repo()
     name = args.name or f"coco-ww-GB {tag}"
     body = release_body(tag, slug)
+    check_body_words(body)
     print(f"仓库  ：{slug}")
     print(f"标签  ：{tag}")
     print(f"标题  ：{name}")
