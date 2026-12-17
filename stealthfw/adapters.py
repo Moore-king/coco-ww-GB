@@ -553,11 +553,15 @@ def patch_task_wait_jitter() -> str:
                 min_raw = setting("behavior.task_wait_min_wait")
                 min_wait = 2.0 if min_raw is None else float(min_raw)
                 extra_raw = setting("behavior.task_wait_max_extra")
-                max_extra = 0.25 if extra_raw is None else float(extra_raw)
+                max_extra = 0.30 if extra_raw is None else float(extra_raw)
                 long_raw = setting("behavior.task_wait_long_min")
                 long_min = 5.0 if long_raw is None else float(long_raw)
                 lextra_raw = setting("behavior.task_wait_long_extra")
                 long_extra = 0.35 if lextra_raw is None else float(lextra_raw)
+                micro_raw = setting("behavior.task_wait_micro_min")
+                micro_min = 0.05 if micro_raw is None else float(micro_raw)
+                mextra_raw = setting("behavior.task_wait_micro_extra")
+                micro_extra = 0.10 if mextra_raw is None else float(mextra_raw)
                 if timeout >= long_min and long_extra > 0:
                     # 超长档（v2.0.3.04，自 OKWW v3.8.31.05 同款移植）：[long_min,
                     # inf) 的纯流程等待加 0~35%——战斗内几乎无 >=5s 等待，此档
@@ -575,10 +579,16 @@ def patch_task_wait_jitter() -> str:
                     # 微等待不碰。behavior.task_wait_short_extra 可调 0=关。
                     short_min = min_wait / 4.0
                     short_raw = setting("behavior.task_wait_short_extra")
-                    short_max = 0.08 if short_raw is None else float(short_raw)
+                    short_max = 0.25 if short_raw is None else float(short_raw)
                     if timeout >= short_min and short_max > 0:
                         factor = min(rng.betavariate(1.2, 4.0) * 0.6, 1.0)
                         timeout = timeout + timeout * factor * short_max
+                    elif timeout >= micro_min and micro_extra > 0:
+                        # 微档（v2.0.3.05，自 OKWW v3.8.31.06 同款移植）：<0.5s
+                        # 的任务编排等待（技能间隔/转身缓冲，战斗里最频繁）加
+                        # 0~10%；0.05s 以下不碰。只加不减无"界面没出来"风险。
+                        factor = min(rng.betavariate(1.2, 4.0) * 0.6, 1.0)
+                        timeout = timeout + timeout * factor * micro_extra
         except Exception:
             logger.debug("task wait jitter skipped", exc_info=True)
         return current(self, timeout)
