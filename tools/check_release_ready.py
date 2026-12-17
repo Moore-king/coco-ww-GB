@@ -57,7 +57,10 @@ def package_leak(name: str) -> bool:
         # 只允许顶层的空目录条目（以 / 结尾），不允许任何文件
         return not rel.endswith("/")
     return False
-PUBLIC_BAD_WORDS = ("stealthfw", "隐蔽层", "window_sweep", "补装源", "MCWW")
+PUBLIC_BAD_WORDS = ("stealthfw", "stealth.json", "stealth/", "宿主", "补丁",
+                    "隐蔽层", "host_patches", "pyappify", "junction",
+                    "上游基线", "修订位", "零宿主", "window_sweep", "MCWW",
+                    "补装源")
 
 results: list[tuple[bool, str, str]] = []
 

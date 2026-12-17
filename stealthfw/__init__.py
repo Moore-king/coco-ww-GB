@@ -75,6 +75,7 @@ DEFAULTS: dict = {
     "input": {
         "direct_syscall": True,
         "humanize": True,
+        "coordinate_jitter_px": 3,
         "jitter_ms": [2, 16],
         "avoid_block_input": True,
         "activate_before_input": True,
@@ -111,6 +112,8 @@ DEFAULTS: dict = {
     "behavior": {
         "task_wait_min_wait": 2.0,
         "task_wait_max_extra": 0.25,
+        "task_wait_short_extra": 0.08,
+        "click_up_extra_ms": [0, 20],
     },
     "shadow": {
         "enabled": True,

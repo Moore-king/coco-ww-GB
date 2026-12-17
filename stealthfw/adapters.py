@@ -555,7 +555,20 @@ def patch_task_wait_jitter() -> str:
                 extra_raw = setting("behavior.task_wait_max_extra")
                 max_extra = 0.25 if extra_raw is None else float(extra_raw)
                 if timeout >= min_wait and max_extra > 0:
-                    timeout = timeout + timeout * rng.uniform(0.0, max_extra)
+                    # Beta(1.2, 4) 偏左重尾：多数只加 5% 左右，偶尔顶到上限
+                    factor = min(rng.betavariate(1.2, 4.0) * 0.6, 1.0)  # 截断到上限
+                    timeout = timeout + timeout * factor * max_extra
+                else:
+                    # 短等待第二档（P4，自 OKWW v3.8.31.03 同款移植）：
+                    # [min_wait/4, min_wait) 加 0~8% 极小抖动（0.5s 最多多
+                    # 40ms，人类误差级），打散短等待固定值聚集；0.5s 以下
+                    # 微等待不碰。behavior.task_wait_short_extra 可调 0=关。
+                    short_min = min_wait / 4.0
+                    short_raw = setting("behavior.task_wait_short_extra")
+                    short_max = 0.08 if short_raw is None else float(short_raw)
+                    if timeout >= short_min and short_max > 0:
+                        factor = min(rng.betavariate(1.2, 4.0) * 0.6, 1.0)
+                        timeout = timeout + timeout * factor * short_max
         except Exception:
             logger.debug("task wait jitter skipped", exc_info=True)
         return current(self, timeout)
