@@ -49,6 +49,12 @@
    "base_sha1": "c33b286aca4b207ff9f27f3c052b3bb2514c63f4",
    "patched_sha1": "d0067c85b6607cd9799cabcde245e2c273c38793",
    "note": "GB 加密发行形态: 同 OnnxYolo8Detect, read_model(model=bytes) 内存加载 (2026-12-21 新增登记)"
+  },
+  {
+   "path": "ok/core/task_manager.py",
+   "base_sha1": "14704f9364754cd0a7fc80c4f13c0e1043e2eacd",
+   "patched_sha1": "295f01fcad023f02cfd6275298a22bd759be496d",
+   "note": "GB 加密发行形态(§18, 与 OKWW 同族): calculate_md5 文件缺失时回退 _enc_boot.digest_path(容器 blob 指纹)——防御性移植（coco 当前无 ok_import 插件不触发，但框架代码对称）(2026-12-21 新增登记)"
   }
  ]
 }
