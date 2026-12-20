@@ -1,42 +1,54 @@
 {
-  "_readme": "coco-ww-GB 对上游 coco-ww 原文件的改动登记表(与 OKWW-GB 同一纪律: 同步上游绝不能丢失这些改动)。base_sha1 = 打补丁时上游文件内容哈希(基线 coco-ww v2.0.3, git 2a1d70e), 上游若改了同文件需人工移植后更新本表。stealthfw/ 为本项目自有层, 不在此表。",
-  "base_upstream": "coco-ww v2.0.3 (git 2a1d70e)",
-  "patches": [
-    {
-      "path": "ok/core/start_controller.py",
-      "base_sha1": "27a7a780704a9ff8e401fcaa2b6919d23fe79c54",
-      "patched_sha1": "3a0984d55051da8ef9522e9becdd671a5f40cc89",
-      "note": "自动启动游戏门禁(与 okwwgb 同步 2026-12-16): _may_launch_game 读 Basic Options 开关, 关闭时游戏未运行则 _do_start 不代启游戏, 提示手动启动(任务运行中直接调 start_device 的重启路径不受影响)"
-    },
-    {
-      "path": "ok/util/GlobalConfig.py",
-      "base_sha1": "b3371a70f7e3592ba14480f82cfffb686b3e4773",
-      "patched_sha1": "5fed9aae4c6ec18bcbc7a0ff133ce61c710c1b47",
-      "note": "Auto Start Game When App Starts 默认 False->True(维护者 2026-12-16 要求, 与 okwwgb 同步): 发行包新用户默认自动启动游戏"
-    },
-    {
-      "path": "i18n/zh_CN/LC_MESSAGES/ok.po",
-      "base_sha1": "2ad1036f1928a4c9a25160b4f51935ee6dd7be21",
-      "patched_sha1": "1c25ff08e76cc599110a1902d3877c7336208459",
-      "note": "gettext 文案: Auto Start Game When App Starts -> 自动启动游戏(配合门禁语义); 新增 msgid Game is not running. Please start the game manually! -> 游戏未运行，请先手动启动游戏。注意: 设置页标签走 Qt 内嵌 .qm, 本 po 改动只影响 OK.tr() 链路 | 2026-12-20 v2.0.4 同步轮修正: patched_sha1 与 git 实际态漂移, 以 HEAD 态重算"
-    },
-    {
-      "path": "i18n/zh_CN/LC_MESSAGES/ok.mo",
-      "base_sha1": "4e0a1386b8436331e8be8fefdc99ad5db9bc7ef0",
-      "patched_sha1": "5380f8cbec6be44284360721111e82686c3b9b61",
-      "note": "ok.po 的编译产物(自写 GNU mo 编译器重建, 704 条, gettext 回读校验 PASS)"
-    },
-    {
-      "path": "config.py",
-      "base_sha1": "219a6e238c41337b41654509bc12faa7f6e912cc",
-      "patched_sha1": "a51672a52d6748c4f1626298c7ffe1b8a4ecd899",
-      "note": "关于页链接适配: download 指 Moore-king/coco-ww-GB 发行包(不能指上游, 否则用户拿到无隐蔽层的包); 上游 v2.0.4 新增 qq_group/qq_group_card/other_projects 已采纳; version 行随发版 bump(登记口径同 OKWW: patched=发行态 LF 归一) | 2026-12-20 晚修正: 维护者指出上游关于页的「加入Q群」「相关项目」不适用于本 fork——qq_group/qq_group_card 摘除, other_projects=[] 置空(区块不渲染, 框架缺键自动跳过按钮); workshop 为 v2.0.3.05 既有保留; download/github 不变 | 2026-12-20 全量对比核查: 恢复 GB v2.0.3.05 的 github 按钮指向(ok-oldking/ok-wuthering-waves 原点项目)——上游 v2.0.4 改指它自己仓库, GB 不跟 | 2026-12-20 维护者明确: github 按钮指本项目仓库 Moore-king/coco-ww-GB（此前指 ok-oldking 是误传）"
-    },
-    {
-      "path": "pyappify/__init__.py",
-      "base_sha1": "bb7e5f8ea8f1a5fd99635e3a98d0b15a631a9ffc",
-      "patched_sha1": "2845e0d89b8208e8f8cc144e16ec1845e71c372e",
-      "note": "REPO 指 Moore-king/coco-ww-GB(软件内更新的版本列表走本项目 update-index, 不指上游——v2.0.2.16 恢复软件内更新时改, 此前从未登记, v2.0.4 同步时发现上游改了同文件, 补登记) | 2026-12-20 晚修正: 首轮采纳上游文件时误删整套三源扩展(CNB+AtomGit 源/用户优先源 update-settings/stealth.json 更新保护)——以三方合并(base=上游v2.0.3 jsDelivr 取得)重建, GB 扩展全恢复+上游 v2.0.4 变更并入, 零冲突"
-    }
-  ]
+ "_readme": "coco-ww-GB 对上游 coco-ww 原文件的改动登记表(与 OKWW-GB 同一纪律: 同步上游绝不能丢失这些改动)。base_sha1 = 打补丁时上游文件内容哈希(基线 coco-ww v2.0.3, git 2a1d70e), 上游若改了同文件需人工移植后更新本表。stealthfw/ 为本项目自有层, 不在此表。",
+ "base_upstream": "coco-ww v2.0.3 (git 2a1d70e)",
+ "patches": [
+  {
+   "path": "ok/core/start_controller.py",
+   "base_sha1": "27a7a780704a9ff8e401fcaa2b6919d23fe79c54",
+   "patched_sha1": "3a0984d55051da8ef9522e9becdd671a5f40cc89",
+   "note": "自动启动游戏门禁(与 okwwgb 同步 2026-12-16): _may_launch_game 读 Basic Options 开关, 关闭时游戏未运行则 _do_start 不代启游戏, 提示手动启动(任务运行中直接调 start_device 的重启路径不受影响)"
+  },
+  {
+   "path": "ok/util/GlobalConfig.py",
+   "base_sha1": "b3371a70f7e3592ba14480f82cfffb686b3e4773",
+   "patched_sha1": "5fed9aae4c6ec18bcbc7a0ff133ce61c710c1b47",
+   "note": "Auto Start Game When App Starts 默认 False->True(维护者 2026-12-16 要求, 与 okwwgb 同步): 发行包新用户默认自动启动游戏"
+  },
+  {
+   "path": "i18n/zh_CN/LC_MESSAGES/ok.po",
+   "base_sha1": "2ad1036f1928a4c9a25160b4f51935ee6dd7be21",
+   "patched_sha1": "1c25ff08e76cc599110a1902d3877c7336208459",
+   "note": "gettext 文案: Auto Start Game When App Starts -> 自动启动游戏(配合门禁语义); 新增 msgid Game is not running. Please start the game manually! -> 游戏未运行，请先手动启动游戏。注意: 设置页标签走 Qt 内嵌 .qm, 本 po 改动只影响 OK.tr() 链路 | 2026-12-20 v2.0.4 同步轮修正: patched_sha1 与 git 实际态漂移, 以 HEAD 态重算"
+  },
+  {
+   "path": "i18n/zh_CN/LC_MESSAGES/ok.mo",
+   "base_sha1": "4e0a1386b8436331e8be8fefdc99ad5db9bc7ef0",
+   "patched_sha1": "5380f8cbec6be44284360721111e82686c3b9b61",
+   "note": "ok.po 的编译产物(自写 GNU mo 编译器重建, 704 条, gettext 回读校验 PASS)"
+  },
+  {
+   "path": "config.py",
+   "base_sha1": "219a6e238c41337b41654509bc12faa7f6e912cc",
+   "patched_sha1": "a51672a52d6748c4f1626298c7ffe1b8a4ecd899",
+   "note": "关于页链接适配: download 指 Moore-king/coco-ww-GB 发行包(不能指上游, 否则用户拿到无隐蔽层的包); 上游 v2.0.4 新增 qq_group/qq_group_card/other_projects 已采纳; version 行随发版 bump(登记口径同 OKWW: patched=发行态 LF 归一) | 2026-12-20 晚修正: 维护者指出上游关于页的「加入Q群」「相关项目」不适用于本 fork——qq_group/qq_group_card 摘除, other_projects=[] 置空(区块不渲染, 框架缺键自动跳过按钮); workshop 为 v2.0.3.05 既有保留; download/github 不变 | 2026-12-20 全量对比核查: 恢复 GB v2.0.3.05 的 github 按钮指向(ok-oldking/ok-wuthering-waves 原点项目)——上游 v2.0.4 改指它自己仓库, GB 不跟 | 2026-12-20 维护者明确: github 按钮指本项目仓库 Moore-king/coco-ww-GB（此前指 ok-oldking 是误传）"
+  },
+  {
+   "path": "pyappify/__init__.py",
+   "base_sha1": "bb7e5f8ea8f1a5fd99635e3a98d0b15a631a9ffc",
+   "patched_sha1": "2845e0d89b8208e8f8cc144e16ec1845e71c372e",
+   "note": "REPO 指 Moore-king/coco-ww-GB(软件内更新的版本列表走本项目 update-index, 不指上游——v2.0.2.16 恢复软件内更新时改, 此前从未登记, v2.0.4 同步时发现上游改了同文件, 补登记) | 2026-12-20 晚修正: 首轮采纳上游文件时误删整套三源扩展(CNB+AtomGit 源/用户优先源 update-settings/stealth.json 更新保护)——以三方合并(base=上游v2.0.3 jsDelivr 取得)重建, GB 扩展全恢复+上游 v2.0.4 变更并入, 零冲突"
+  },
+  {
+   "path": "src/OnnxYolo8Detect.py",
+   "base_sha1": "02036c40f30354b173a8bf452e0b45fb0c3ea655",
+   "patched_sha1": "4139e0f15eedb5bd9a078e196e34310fb9450eea",
+   "note": "GB 加密发行形态: echo.onnx 进加密容器 blob, __init__ 经 _enc_boot.get_model_blob 解密为 bytes 再交 InferenceSession; 明文形态原样返回路径 (2026-12-21 新增登记)"
+  },
+  {
+   "path": "src/OpenVinoYolo8Detect.py",
+   "base_sha1": "c33b286aca4b207ff9f27f3c052b3bb2514c63f4",
+   "patched_sha1": "d0067c85b6607cd9799cabcde245e2c273c38793",
+   "note": "GB 加密发行形态: 同 OnnxYolo8Detect, read_model(model=bytes) 内存加载 (2026-12-21 新增登记)"
+  }
+ ]
 }

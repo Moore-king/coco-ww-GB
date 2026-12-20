@@ -36,6 +36,10 @@ ROOT = Path(__file__).resolve().parent.parent
 ZIP_TOP = "coco-ww-GB"
 ENCRYPT_TREES = ("ok", "src", "stealthfw")
 CONTAINER_NAME = "cocoww.enc"
+# 模型文件（进容器 blob，运行时 _enc_boot.get_model_blob 解密为 bytes；
+# python/Lib 里 onnxocr 的第三方 OCR 模型不碰）
+MODEL_DIR = "assets/echo_model"
+MODEL_SUFFIX = ".onnx"
 MAGIC = b"OKENC2\n\0"
 # 密钥派生：碎片逆序重组 + 盐（防 strings 直接提取，不防逆向；各项目盐不同）。
 _FRAGS = (b"oken-c2|", b"coco|", b"cand|", b"12-20|", b"v2.0.4")
@@ -127,10 +131,26 @@ def _ensure():
         raise SystemExit("cocoww.enc 由 Python %s 构建，当前运行时是 %s——marshal 不兼容"
                          % (header.get("python"), want))
     payload = _decrypt_blob(raw[12 + header_len:])
-    state = {"entries": header["entries"], "payload": payload}
+    state = {"entries": header["entries"], "payload": payload,
+             "blobs": header.get("blobs") or {}}
     sys.meta_path.insert(0, _EncFinder(header["entries"], payload))
     _state = state
     return state
+
+
+def get_model_blob(path):
+    """模型解密：path 按相对后缀匹配容器 blob，返回明文 bytes（ORT
+    InferenceSession / openvino read_model 均支持内存加载）。未加密形态
+    （源码/明文包）没有本模块或容器里无 blob → 抛异常，调用方回退原路径。"""
+    st = _ensure()
+    blobs = st["blobs"]
+    if not blobs:
+        raise FileNotFoundError("容器内没有模型 blob")
+    key = str(path).replace(os.sep, "/")
+    for rel, meta in blobs.items():
+        if key.endswith(rel):
+            return st["payload"][meta["off"]:meta["off"] + meta["len"]]
+    raise FileNotFoundError(path)
 
 
 def exec_package(name):
@@ -225,20 +245,34 @@ def main() -> int:
             synthetic += 1
         print(f"   {tree}: {sum(1 for c in compiled if c[1].startswith(tree + '/'))} 模块（含 {synthetic} 合成）")
 
-    entries, blobs, offset = {}, [], 0
+    entries, code_blobs, offset = {}, [], 0
     for name, rel, is_pkg, code in compiled:
         blob = marshal.dumps(code)
         entries[name] = {"off": offset, "len": len(blob), "src": rel, "is_pkg": is_pkg}
-        blobs.append(blob)
+        code_blobs.append(blob)
         offset += len(blob)
 
+    print("2b. 模型进容器 blob")
+    model_blobs, model_extra = {}, b""
+    model_root = pkg_root / MODEL_DIR
+    if model_root.is_dir():
+        for f in sorted(model_root.rglob("*" + MODEL_SUFFIX)):
+            rel = f.relative_to(pkg_root).as_posix()
+            data = f.read_bytes()
+            model_blobs[rel] = {"off": offset, "len": len(data)}
+            model_extra += data
+            offset += len(data)
+            f.unlink()
+            print(f"   模型进容器: {rel} ({len(data)/1024/1024:.1f} MB)")
+    payload = b"".join(code_blobs) + model_extra
+
     print("3. AES-GCM 加密打容器")
-    payload = b"".join(blobs)
     nonce = os.urandom(12)
     enc_payload = nonce + AESGCM(aes_key).encrypt(nonce, payload, None)
     header = json.dumps({"entries": entries,
                          "python": "%d.%d" % sys.version_info[:2],
-                         "trees": list(ENCRYPT_TREES)}, ensure_ascii=False).encode("utf-8")
+                         "trees": list(ENCRYPT_TREES),
+                         "blobs": model_blobs}, ensure_ascii=False).encode("utf-8")
     nonce2 = os.urandom(12)
     enc_header = nonce2 + AESGCM(aes_key).encrypt(nonce2, header, None)
     container = MAGIC + struct.pack("<I", len(enc_header)) + enc_header + enc_payload
