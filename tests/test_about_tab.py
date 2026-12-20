@@ -88,7 +88,7 @@ class AppConfigTest(unittest.TestCase):
 
     def test_projects_and_qq_group(self):
         from config import config
-        self.assertEqual(config['links']['default']['github'], 'https://github.com/wk321425/coco-ww')
+        self.assertEqual(config['links']['default']['github'], 'https://github.com/Moore-king/coco-ww-GB')
         self.assertEqual(config['links']['default']['download'],
                          'https://github.com/Moore-king/coco-ww-GB/releases/latest')
         # 上游 Q 群入口已摘除: 缺键时框架自动不渲染按钮(AboutTab 缺 url 即 skip)
