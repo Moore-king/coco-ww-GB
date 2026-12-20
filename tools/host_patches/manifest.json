@@ -29,14 +29,14 @@
     {
       "path": "config.py",
       "base_sha1": "219a6e238c41337b41654509bc12faa7f6e912cc",
-      "patched_sha1": "d86ed12aa22334401811d9c43d10ad637d048baf",
-      "note": "关于页链接适配: download 指 Moore-king/coco-ww-GB 发行包(不能指上游, 否则用户拿到无隐蔽层的包); 上游 v2.0.4 新增 qq_group/qq_group_card/other_projects 已采纳; version 行随发版 bump(登记口径同 OKWW: patched=发行态 LF 归一)"
+      "patched_sha1": "79a628f9c10f3e876f5023cf7300779eb63947f5",
+      "note": "关于页链接适配: download 指 Moore-king/coco-ww-GB 发行包(不能指上游, 否则用户拿到无隐蔽层的包); 上游 v2.0.4 新增 qq_group/qq_group_card/other_projects 已采纳; version 行随发版 bump(登记口径同 OKWW: patched=发行态 LF 归一) | 2026-12-20 晚修正: 维护者指出上游关于页的「加入Q群」「相关项目」不适用于本 fork——qq_group/qq_group_card 摘除, other_projects=[] 置空(区块不渲染, 框架缺键自动跳过按钮); workshop 为 v2.0.3.05 既有保留; download/github 不变"
     },
     {
       "path": "pyappify/__init__.py",
       "base_sha1": "bb7e5f8ea8f1a5fd99635e3a98d0b15a631a9ffc",
-      "patched_sha1": "1cd0fafa1a2bc1f6bee17e681c6fc01df7130aa4",
-      "note": "REPO 指 Moore-king/coco-ww-GB(软件内更新的版本列表走本项目 update-index, 不指上游——v2.0.2.16 恢复软件内更新时改, 此前从未登记, v2.0.4 同步时发现上游改了同文件, 补登记)"
+      "patched_sha1": "2845e0d89b8208e8f8cc144e16ec1845e71c372e",
+      "note": "REPO 指 Moore-king/coco-ww-GB(软件内更新的版本列表走本项目 update-index, 不指上游——v2.0.2.16 恢复软件内更新时改, 此前从未登记, v2.0.4 同步时发现上游改了同文件, 补登记) | 2026-12-20 晚修正: 首轮采纳上游文件时误删整套三源扩展(CNB+AtomGit 源/用户优先源 update-settings/stealth.json 更新保护)——以三方合并(base=上游v2.0.3 jsDelivr 取得)重建, GB 扩展全恢复+上游 v2.0.4 变更并入, 零冲突"
     }
   ]
 }

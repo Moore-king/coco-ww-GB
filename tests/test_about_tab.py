@@ -83,22 +83,18 @@ class AboutTabTest(unittest.TestCase):
 
 
 class AppConfigTest(unittest.TestCase):
-    """coco-ww 自己的 config: GitHub 按钮指 coco-ww, 相关项目是我们的仓库 + 上游 OKWW, Q群二维码图在仓库里。"""
+    """GB 口径: GitHub/download 按钮按本 fork 配置; 上游 v2.0.4 的 Q 群入口与本 fork
+    不适用（上游作者的社区信息）, config 已摘除——相关项目区块置空不渲染。"""
 
     def test_projects_and_qq_group(self):
         from config import config
         self.assertEqual(config['links']['default']['github'], 'https://github.com/wk321425/coco-ww')
-        # 页面上真正列出来的 (按 GitHub 链接去重之后): OKWW 不能被去掉, ok-script 那一串一个都不出现
-        urls = [p['url'] for p in AboutTab._other_projects(config)]
-        self.assertIn('https://github.com/ok-oldking/ok-wuthering-waves', urls)
-        others = [url for url in urls if url != 'https://github.com/ok-oldking/ok-wuthering-waves']
-        self.assertTrue(others)
-        self.assertTrue(all(url.startswith('https://github.com/wk321425/') for url in others), others)
-        self.assertTrue(config['links']['default']['qq_group'].startswith('https://qm.qq.com/'))
-        card = config['qq_group_card']
-        self.assertTrue(os.path.isfile(os.path.join(ROOT, card['image'])), card['image'])
-        self.assertTrue(card['number'].isdigit())
+        self.assertEqual(config['links']['default']['download'],
+                         'https://github.com/Moore-king/coco-ww-GB/releases/latest')
+        # 上游 Q 群入口已摘除: 缺键时框架自动不渲染按钮(AboutTab 缺 url 即 skip)
+        self.assertNotIn('qq_group', config['links']['default'])
+        self.assertNotIn('qq_group_card', config)
+        # 相关项目置空 = 区块不渲染; _other_projects 不回退到 ok-script 默认串
+        self.assertEqual(config.get('other_projects'), [])
+        self.assertEqual(AboutTab._other_projects(config), [])
 
-
-if __name__ == '__main__':
-    unittest.main()
