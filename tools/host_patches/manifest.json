@@ -17,14 +17,26 @@
     {
       "path": "i18n/zh_CN/LC_MESSAGES/ok.po",
       "base_sha1": "2ad1036f1928a4c9a25160b4f51935ee6dd7be21",
-      "patched_sha1": "7724af3f1fa73c1204d99943cb5433531ee705bf",
-      "note": "gettext 文案: Auto Start Game When App Starts -> 自动启动游戏(配合门禁语义); 新增 msgid Game is not running. Please start the game manually! -> 游戏未运行，请先手动启动游戏。注意: 设置页标签走 Qt 内嵌 .qm, 本 po 改动只影响 OK.tr() 链路"
+      "patched_sha1": "1c25ff08e76cc599110a1902d3877c7336208459",
+      "note": "gettext 文案: Auto Start Game When App Starts -> 自动启动游戏(配合门禁语义); 新增 msgid Game is not running. Please start the game manually! -> 游戏未运行，请先手动启动游戏。注意: 设置页标签走 Qt 内嵌 .qm, 本 po 改动只影响 OK.tr() 链路 | 2026-12-20 v2.0.4 同步轮修正: patched_sha1 与 git 实际态漂移, 以 HEAD 态重算"
     },
     {
       "path": "i18n/zh_CN/LC_MESSAGES/ok.mo",
       "base_sha1": "4e0a1386b8436331e8be8fefdc99ad5db9bc7ef0",
       "patched_sha1": "5380f8cbec6be44284360721111e82686c3b9b61",
       "note": "ok.po 的编译产物(自写 GNU mo 编译器重建, 704 条, gettext 回读校验 PASS)"
+    },
+    {
+      "path": "config.py",
+      "base_sha1": "219a6e238c41337b41654509bc12faa7f6e912cc",
+      "patched_sha1": "d86ed12aa22334401811d9c43d10ad637d048baf",
+      "note": "关于页链接适配: download 指 Moore-king/coco-ww-GB 发行包(不能指上游, 否则用户拿到无隐蔽层的包); 上游 v2.0.4 新增 qq_group/qq_group_card/other_projects 已采纳; version 行随发版 bump(登记口径同 OKWW: patched=发行态 LF 归一)"
+    },
+    {
+      "path": "pyappify/__init__.py",
+      "base_sha1": "bb7e5f8ea8f1a5fd99635e3a98d0b15a631a9ffc",
+      "patched_sha1": "1cd0fafa1a2bc1f6bee17e681c6fc01df7130aa4",
+      "note": "REPO 指 Moore-king/coco-ww-GB(软件内更新的版本列表走本项目 update-index, 不指上游——v2.0.2.16 恢复软件内更新时改, 此前从未登记, v2.0.4 同步时发现上游改了同文件, 补登记)"
     }
   ]
 }

@@ -56,8 +56,8 @@ API_RELEASES = f"https://api.github.com/repos/{REPO}/releases?per_page=50"
 MANIFEST_ASSET = "update-manifest.json"
 MANIFEST_FORMAT = 1
 # 发版脚本 (tools/release_index.py) 推的版本列表。同一份内容的几个入口, 按顺序试:
-# raw 最新 (缓存 5 分钟), 国内常连不上; jsDelivr 国内能连, 分支内容缓存 12 小时, 发版后会刷新;
-# CNB git/raw 国内直连最快。清单按 releases.json 里写的提交号取, 不受分支缓存影响。
+# raw 最新 (缓存 5 分钟), 国内常连不上; jsDelivr 国内能连, 分支内容缓存 12 小时, 发版后 Action 会刷新。
+# 清单按 releases.json 里写的提交号取, 不受分支缓存影响。
 INDEX_BRANCH = "update-index"
 INDEX_FILE = "releases.json"
 INDEX_FORMAT = 1
@@ -65,16 +65,12 @@ INDEX_SOURCES = (
     "https://raw.githubusercontent.com/{repo}/{ref}/{path}",
     "https://cdn.jsdelivr.net/gh/{repo}@{ref}/{path}",
     "https://fastly.jsdelivr.net/gh/{repo}@{ref}/{path}",
-    "https://cnb.cool/{repo}/-/git/raw/{ref}/{path}",
-    "https://raw.atomgit.com/{repo}/raw/{ref}/{path}",
 )
 # 按顺序试; 每个文件都按清单里的 SHA256 校验, 所以备用源只管能不能下到
 FILE_SOURCES = (
     "https://raw.githubusercontent.com/{repo}/{commit}/{path}",
     "https://cdn.jsdelivr.net/gh/{repo}@{commit}/{path}",
     "https://fastly.jsdelivr.net/gh/{repo}@{commit}/{path}",
-    "https://cnb.cool/{repo}/-/git/raw/{commit}/{path}",
-    "https://raw.atomgit.com/{repo}/raw/{commit}/{path}",
 )
 USER_AGENT = "coco-ww-updater"
 TIMEOUT = 20
@@ -90,11 +86,6 @@ HELPER_SCRIPT = Path(__file__).resolve().parent / "apply_update.py"
 
 RUNTIME_FILES = ("requirements.txt",)
 USER_DATA_PREFIX = "configs/"
-# 用户指定的优先下载源（netloc），写入 update-settings.json；空串/缺文件=自动顺序
-SOURCE_SETTINGS = APP_ROOT / "update-settings.json"
-# 用户的 stealth.json 带本机 seed，zip 包里的是去 seed 的默认值；更新绝不覆盖
-# （本地已存在就跳过，跟 configs/ 同一待遇）。
-USER_DATA_FILES = ("stealth.json",)
 FORBIDDEN_PREFIXES = ("python/", ".git/", "cache/", "logs/")
 
 # get_version_list 拉到的全部 Release (含测试版), 按 tag 存, 给 update_to_version 用
@@ -192,49 +183,6 @@ def _ordered(urls):
     with _failed_lock:
         down = {host for host, at in _failed_hosts.items() if now - at < SOURCE_PENALTY}
     return sorted(urls, key=lambda url: _host(url) in down)
-
-
-def get_update_sources():
-    """配置的下载源（按 host 去重）、用户指定的优先源与是否已选择。"""
-    hosts = list(dict.fromkeys(_host(u) for u in FILE_SOURCES))
-    chosen = _chosen_source()
-    return {
-        "sources": hosts,
-        "selected": chosen or (hosts[0] if hosts else None),
-        "chosen": bool(chosen),
-    }
-
-
-def set_update_source(host):
-    """把 ``host``（netloc，如 ``cnb.cool``）设为优先下载源；空串恢复自动顺序。"""
-    hosts = list(dict.fromkeys(_host(u) for u in FILE_SOURCES))
-    if host and host not in hosts:
-        raise ValueError(f"更新源 {host!r} 未配置；可选 {hosts}")
-    try:
-        if host:
-            SOURCE_SETTINGS.write_text(json.dumps({"file_source": host}), encoding="utf-8")
-        elif SOURCE_SETTINGS.exists():
-            SOURCE_SETTINGS.unlink()
-    except OSError as error:
-        raise RuntimeError(f"保存更新源设置失败: {error}") from error
-
-
-def _chosen_source():
-    try:
-        data = json.loads(SOURCE_SETTINGS.read_text(encoding="utf-8"))
-        host = data.get("file_source") if isinstance(data, dict) else None
-        return host if host in {_host(u) for u in FILE_SOURCES} else None
-    except (OSError, ValueError):
-        return None
-
-
-def _source_ordered(urls):
-    """用户选过源时，把它排到最前；其余保持原顺序。"""
-    chosen = _chosen_source()
-    if not chosen:
-        return urls
-    first = [u for u in urls if _host(u) == chosen]
-    return first + [u for u in urls if _host(u) != chosen]
 
 
 def _note_result(url, error=None):
@@ -376,8 +324,7 @@ def _index_releases(index):
 
 
 def _fetch_index():
-    urls = _source_ordered([template.format(repo=REPO, ref=INDEX_BRANCH, path=INDEX_FILE)
-                            for template in INDEX_SOURCES])
+    urls = [template.format(repo=REPO, ref=INDEX_BRANCH, path=INDEX_FILE) for template in INDEX_SOURCES]
     releases, url = _fetch_first(urls, _index_releases)
     _log().info("coco-ww update: version list from %s", url)
     return releases
@@ -488,7 +435,7 @@ def plan_update(target, old=None, root=None):
     download = []
     for rel, info in target_files.items():
         local = root / rel
-        if rel.startswith(USER_DATA_PREFIX) or rel in USER_DATA_FILES:
+        if rel.startswith(USER_DATA_PREFIX):
             if rel in old_files or local.exists():
                 continue
         elif _local_sha(local) == info["sha256"]:
@@ -497,7 +444,7 @@ def plan_update(target, old=None, root=None):
 
     delete = []
     for rel, info in old_files.items():
-        if rel in target_files or rel.startswith(USER_DATA_PREFIX) or rel in USER_DATA_FILES:
+        if rel in target_files or rel.startswith(USER_DATA_PREFIX):
             continue
         if _local_sha(root / rel) == info.get("sha256"):
             delete.append(rel)
@@ -507,8 +454,7 @@ def plan_update(target, old=None, root=None):
 def _download_file(commit, rel, sha256, dest, exit_event=None):
     if _local_sha(dest) == sha256:
         return  # 上次下到一半留下的, 直接用
-    urls = _source_ordered([template.format(repo=REPO, commit=commit, path=quote(rel, safe="/"))
-                            for template in FILE_SOURCES])
+    urls = [template.format(repo=REPO, commit=commit, path=quote(rel, safe="/")) for template in FILE_SOURCES]
     last_error = None
     for _round in range(2):  # 每个源先各试一次, 都不行再来一轮
         for url in _ordered(urls):
