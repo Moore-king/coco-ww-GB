@@ -238,9 +238,10 @@ config = {
         'min_size': (1280, 720)
     },
     'links': {
-        # github 指向上游原版仓库（项目出处说明用）；本项目发行包见 download
         'default': {
-            'github': 'https://github.com/wk321425/coco-ww',
+            # github 指向原点项目: coco-ww 是在 ok-wuthering-waves 的基础上裁出来的
+            # (GB v2.0.3.05 口径, 2026-12-20 对比核查恢复——上游 v2.0.4 改指它自己仓库, 不跟)
+            'github': 'https://github.com/ok-oldking/ok-wuthering-waves',
             'workshop': 'https://github.com/wk321425/coco-ww-char-code',
             # 「应用更新」出错 (比如运行环境变了只能整包更新) 时的下载按钮也指这里
             # 「应用更新」出错时的下载按钮：指向本 fork 的发行包（带隐蔽层），
