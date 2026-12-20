@@ -29,8 +29,8 @@
     {
       "path": "config.py",
       "base_sha1": "219a6e238c41337b41654509bc12faa7f6e912cc",
-      "patched_sha1": "f62c513a1dd840297e1b7ff951791714d5e9fed0",
-      "note": "关于页链接适配: download 指 Moore-king/coco-ww-GB 发行包(不能指上游, 否则用户拿到无隐蔽层的包); 上游 v2.0.4 新增 qq_group/qq_group_card/other_projects 已采纳; version 行随发版 bump(登记口径同 OKWW: patched=发行态 LF 归一) | 2026-12-20 晚修正: 维护者指出上游关于页的「加入Q群」「相关项目」不适用于本 fork——qq_group/qq_group_card 摘除, other_projects=[] 置空(区块不渲染, 框架缺键自动跳过按钮); workshop 为 v2.0.3.05 既有保留; download/github 不变 | 2026-12-20 全量对比核查: 恢复 GB v2.0.3.05 的 github 按钮指向(ok-oldking/ok-wuthering-waves 原点项目)——上游 v2.0.4 改指它自己仓库, GB 不跟"
+      "patched_sha1": "a51672a52d6748c4f1626298c7ffe1b8a4ecd899",
+      "note": "关于页链接适配: download 指 Moore-king/coco-ww-GB 发行包(不能指上游, 否则用户拿到无隐蔽层的包); 上游 v2.0.4 新增 qq_group/qq_group_card/other_projects 已采纳; version 行随发版 bump(登记口径同 OKWW: patched=发行态 LF 归一) | 2026-12-20 晚修正: 维护者指出上游关于页的「加入Q群」「相关项目」不适用于本 fork——qq_group/qq_group_card 摘除, other_projects=[] 置空(区块不渲染, 框架缺键自动跳过按钮); workshop 为 v2.0.3.05 既有保留; download/github 不变 | 2026-12-20 全量对比核查: 恢复 GB v2.0.3.05 的 github 按钮指向(ok-oldking/ok-wuthering-waves 原点项目)——上游 v2.0.4 改指它自己仓库, GB 不跟 | 2026-12-20 维护者明确: github 按钮指本项目仓库 Moore-king/coco-ww-GB（此前指 ok-oldking 是误传）"
     },
     {
       "path": "pyappify/__init__.py",
