@@ -306,6 +306,21 @@ v2.0.2.5 只挡了 `MainWindow._startup_update_check`，但 `AboutTab.__init__` 
   校验、包内必需项、包内禁止项、发布说明用词），不过即非 0 退出。
 - `docs/PACKAGE.md` 改为两套清单：仓库收录/不收录、发行包收录/剔除，并写明白名单机制。
 
+## v2.0.6.01 旧影子清扫强化对齐 OKWW-GB（2026-12-21，维护者拍板移植）
+
+- `stealthfw/shadow.py` 整段清扫逻辑对齐 OKWW-GB v3.8.37 当天真机修复（两仓同族，
+  消灭清扫不对称）：`taskkill /F /T` 树杀等真退出；清扫扫描门 exe/cwd 双命中
+  （宿主 exe 住在影子里但 CWD 在别处也能识别）；`_remove_shadow` 身份标记最后删
+  （镜像锁中途失败不再留"无名尸"）+ ENOENT=已删=成功；遗留浏览器（playwright
+  持久上下文，本项目同样走 `cache\playwright`）与 CWD 占用定点清杀；`.stale-`
+  排队目录不再套娃改名；套娃链右到左逐层剥壳认领；挪开前 `_log_holders`；
+  清扫结束 logger 汇总总账。
+- `seed_rotator.py`：[1/3] 首轮 kill 不掉升级树杀再等 15 秒；[2/3] 接收 moved
+  列表逐条展示，末尾新增"汇总：已删 X / 排队 Y（重启自动清）/ 跳过 Z / 失败 W"
+  启动日志汇总行。
+- 本地端到端验证 T1-T4 全过（套娃剥壳 / 镜像锁下身份标记完好 / 解锁重删 /
+  认领删除 + 汇总日志 / 排队不套娃）；加密包构建 + verify PASS；CI 绿。
+
 ## 发布流程
 
 ```powershell
