@@ -2,18 +2,27 @@
  "format": 1,
  "releases": [
   {
-   "body": "# coco-ww-GB v2.0.3.05 发行说明\n\n本次把\"操作节奏像真人\"覆盖到**全部等待**，并整体放宽幅度。\n\n1. **最后一块空白补上**：0.05~0.5 秒的短等待（技能间隔、转身缓冲——战斗里出现最频繁的一类）也加上了随机浮动，至此从单次点击到整轮任务，所有节奏都不再有固定规律；\n2. **各档幅度整体放宽**：0.5~2 秒的等待随机幅度从最多 8% 提升到 25%，2~5 秒提升到 30%——真人打本本来就不会按固定节奏放技能，慢一点更像人；\n3. **点击与按键**：间隙和按下时长的随机范围也放宽了一档；\n4. **关于限时挑战**：随机分布是\"多数时候只加 5%、偶尔多一些\"，整体输出速度影响约 3.5%，深塔等限时内容在余量之内。如果某个限时本实测打不满，请在群里反馈——幅度随时可调，有现成的调整方法。\n\n任务逻辑、判定、成功率零变化。\n\n## 更新后要做什么\n\n什么都不用做：软件内自动更新照常。旧配置、自定义队伍、跑轴记录全部原样保留。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.3.05_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置（stealth.json、configs）不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.3.05_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.3.05_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
+   "body": "**旧影子删不掉的真正根因修复**（真机复现定位，与 OKWW-GB v3.8.37.03 同族）：\n\n- 根因：旧版影子里的运行时 DLL 是硬链接到安装目录 python 的同一个文件对象，清理进程（安装目录 python）自己正把这两个 DLL 作为映像映射着，Windows 拒绝删除已映射映像的文件 → 永远删不掉、只能改名排队；日志里的「占用者 Python(pid=…)」其实就是清理进程自己；\n- 修复：新影子运行时 DLL 改用独立副本；删除失败兜底改用 POSIX 语义删除（立即摘目录项，只读文件也不再卡住）；日志不再把清理进程自己报成占用者。\n\n**更新后要做什么**：什么都不用做，打开软件会提示新版，点「更新」即可；旧配置与队伍数据原样保留。\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.6.03_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，按里面的步骤启动。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置和用户数据不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.6.03_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.6.03_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
+   "manifest": "manifests/v2.0.6.03.json",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
+   "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.6.03/update-manifest.json",
+   "prerelease": false,
+   "published_at": "2026-12-21T16:52:46Z",
+   "version": "v2.0.6.03"
+  },
+  {
+   "body": "本次把\"操作节奏像真人\"覆盖到**全部等待**，并整体放宽幅度。\n\n1. **最后一块空白补上**：0.05~0.5 秒的短等待（技能间隔、转身缓冲——战斗里出现最频繁的一类）也加上了随机浮动，至此从单次点击到整轮任务，所有节奏都不再有固定规律；\n2. **各档幅度整体放宽**：0.5~2 秒的等待随机幅度从最多 8% 提升到 25%，2~5 秒提升到 30%——真人打本本来就不会按固定节奏放技能，慢一点更像人；\n3. **点击与按键**：间隙和按下时长的随机范围也放宽了一档；\n4. **关于限时挑战**：随机分布是\"多数时候只加 5%、偶尔多一些\"，整体输出速度影响约 3.5%，深塔等限时内容在余量之内。如果某个限时本实测打不满，请在群里反馈——幅度随时可调，有现成的调整方法。\n\n任务逻辑、判定、成功率零变化。\n\n## 更新后要做什么\n\n什么都不用做：软件内自动更新照常。旧配置、自定义队伍、跑轴记录全部原样保留。\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.3.05_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，按里面的步骤启动。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置和用户数据不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.3.05_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.3.05_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.3.05.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.3.05/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-17T13:26:04Z",
    "version": "v2.0.3.05"
   },
   {
-   "body": "# coco-ww-GB v2.0.3.04 发行说明\n\n本次是\"操作节奏像真人\"的进一步打磨：**把任务衔接等待分成三档区别对待**。\n\n1. **超长等待更自然**：领完奖励 → 去刷本这类超过 5 秒的流程间隔，随机幅度加大到最多 35%——真人做完一件事到开始下一件事本来就有大波动；\n2. **中等与短等待维持原样**：2~5 秒、0.5~2 秒的等待保持上一版的幅度不变；\n3. **战斗不受影响**：自动战斗里的技能衔接都在 2 秒以内，走的是原有档位，节奏与之前完全一致；\n4. **点击间隙微调**：单次点击的随机延迟上限从 16 毫秒放宽到 24 毫秒——人手操作的正常误差范围，游戏体验无差别。\n\n任务逻辑、判定、成功率零变化。同一套任务的总耗时会略有增加且每次略有不同，属正常现象。\n\n## 更新后要做什么\n\n什么都不用做：软件内自动更新照常。旧配置、自定义队伍、跑轴记录全部原样保留。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.3.04_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置（stealth.json、configs）不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.3.04_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.3.04_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
+   "body": "本次是\"操作节奏像真人\"的进一步打磨：**把任务衔接等待分成三档区别对待**。\n\n1. **超长等待更自然**：领完奖励 → 去刷本这类超过 5 秒的流程间隔，随机幅度加大到最多 35%——真人做完一件事到开始下一件事本来就有大波动；\n2. **中等与短等待维持原样**：2~5 秒、0.5~2 秒的等待保持上一版的幅度不变；\n3. **战斗不受影响**：自动战斗里的技能衔接都在 2 秒以内，走的是原有档位，节奏与之前完全一致；\n4. **点击间隙微调**：单次点击的随机延迟上限从 16 毫秒放宽到 24 毫秒——人手操作的正常误差范围，游戏体验无差别。\n\n任务逻辑、判定、成功率零变化。同一套任务的总耗时会略有增加且每次略有不同，属正常现象。\n\n## 更新后要做什么\n\n什么都不用做：软件内自动更新照常。旧配置、自定义队伍、跑轴记录全部原样保留。\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.3.04_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，按里面的步骤启动。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置和用户数据不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.3.04_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.3.04_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.3.04.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.3.04/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-17T13:24:18Z",
@@ -22,7 +31,7 @@
   {
    "body": "# coco-ww-GB v2.0.3.03 发行说明\n\n本次更新聚焦一件事：**让软件的操作节奏更像真人**。\n\n1. **点击落点更自然**：同一位置的重复点击，落点会有几像素的自然散布——真人本来就不可能每次点中同一个像素；\n2. **按键与间隙更自然**：按键按下时长、操作间隙、等待节奏都带上了随机波动——多数时候略快、偶尔略慢，不再是机器式的固定间隔；\n3. **任务衔接等待更自然**：较长的等待以及 0.5 秒以上的短等待都会带上随机浮动；\n4. **任务逻辑完全不变**：以上都是\"节奏外观\"层面的调整，任务的判定、点击位置、成功率零变化。同一套任务的总耗时会比之前多 5%~15% 左右且每次略有不同，属正常现象；\n5. **顺带修复一个隐藏问题**：在关闭系统调用直发的配置下输入注入可能卡死的问题。\n\n## 更新后要做什么\n\n什么都不用做：软件内自动更新照常。旧配置、自定义队伍、跑轴记录全部原样保留。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.3.03_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置（stealth.json、configs）不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.3.03_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.3.03_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.3.03.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.3.03/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-17T07:33:33Z",
@@ -31,7 +40,7 @@
   {
    "body": "# coco-ww-GB v2.0.3.02 发行说明\n\n本次更新两件事（与 okwwgb 同日同类更新对齐）：\n\n1. **任务节奏更像人**：任务各环节之间的衔接等待会加上少量随机浮动（最多多 25%），\n   固定间隔的机械节奏不再出现。任务的执行逻辑完全不变，只会让单段等待略微变长、\n   且每次略有不同。需要精确节奏的调试场景不受影响。\n\n2. **质量更让人放心**：新增一条自查命令，每次发版前把内部各功能层的实际生效状态\n   逐层检查一遍（相当于发版前的体检），避免\"看着能启动、点某个功能才发现不对\"。\n\n## 更新后要做什么\n\n什么都不用做：软件内自动更新照常。旧配置、自定义队伍、跑轴记录全部原样保留。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.3.02_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置（stealth.json、configs）不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.3.02_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.3.02_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.3.02.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.3.02/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-16T18:18:17Z",
@@ -40,7 +49,7 @@
   {
    "body": "# coco-ww-GB v2.0.3.01 发行说明\n\n本次更新两件事（对齐 okwwgb 同日的同类修正）：\n\n1. **「自动启动游戏」开关真正管住\"程序代启游戏\"**：\n   - 开（默认）：点「启动鸣潮 F9」时如果游戏没开，程序会自动找到你电脑上的鸣潮并启动；\n     软件启动时也会按这个开关自动开游戏。\n   - 关：程序不再代启游戏。游戏没开时点「启动鸣潮」会提示「游戏未运行，请先手动启动游戏」，\n     自己开好游戏后再点即可正常附着运行任务。\n   - 老用户已保存的开关状态不变；新用户默认开启。\n\n2. **设置页清理**：「启动后关闭启动器」这个开关没有实际作用（本程序不使用启动器托管），\n   已从设置页移除，少一个看不懂的选项。\n\n## 更新后要做什么\n\n什么都不用做：软件内自动更新照常（启动约 8 秒后提示新版）。旧配置、自定义队伍、\n跑轴记录全部原样保留。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.3.01_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置（stealth.json、configs）不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.3.01_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.3.01_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.3.01.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.3.01/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-16T14:45:06Z",
@@ -49,7 +58,7 @@
   {
    "body": "# coco-ww-GB v2.0.3.00 发行说明\n\n同步上游 coco-ww v2.0.3（26 个功能文件 + 13 个测试文件；关于页保留本项目的群号与下载渠道）：\n\n1. **矩阵（终焉矩阵）大版本**：新增矩阵战斗模拟模型、增幅回路识别、队伍伤害画像，\n   打的时候读怪现挑队、打差了重打或换队；每局的分记下来给模型学习。\n2. **「打法」选择**：自动打本页深塔/矩阵/海墟每个本各选各的——按配队表（原来的，\n   手选的队、轴、信物照用）/ 全自动分析（不看手选，读怪的属性、抗性和这期的 BUFF 现挑队；\n   深塔先读每层的深境干扰）。\n3. **持宏队伍启动轴门**：程序按 F 开战后等够「F 之后等待(秒)」再开打，跟手动一样对齐刷怪；\n   没按 F 的场景（计时已在走、海墟过图换下半）不等。\n4. **跑轴复盘接入游戏日志**（gamelog）：录制的轴带游戏内日志，回放排查更方便。\n5. 深塔按塔层顺序重排（plan_tower）、海墟信物/抗性联动等上游改进一并带入。\n\n## 更新后要做什么\n\n什么都不用做：软件内自动更新照常（启动约 8 秒后提示新版）。旧配置、自定义队伍、\n跑轴记录全部原样保留；「全自动分析」是每个本单独的开关，默认仍是「按配队表」，\n想试的到自动打本页对应本里自行切换。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.3.00_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置（stealth.json、configs）不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.3.00_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.3.00_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.3.00.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.3.00/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-15T11:09:17Z",
@@ -58,7 +67,7 @@
   {
    "body": "# coco-ww-GB v2.0.2.24 发行说明\n\n单启动器 + 每次启动自动换身份（按维护者要求重做 .23 的双启动器方案）：\n\n1. **有且只有一个启动器**：发行包根目录只有「启动 coco-ww (隐蔽模式).bat」，\n   .23 新增的第二个「换seed启动器.bat」已删除。\n2. **每次启动都换身份**：双击这个唯一启动器 = 关掉上次宿主 → 清掉所有旧影子\n   → 换一个全新随机 seed → 用新 seed 重建影子并启动。影子目录、宿主进程名、\n   窗口名等整套中性身份每次都是新的。\n3. **旧影子删干净**：清扫复用程序内置的旧影子清理机制——结构识别不依赖\n   seed（旧 seed 的影子照样认得出）+ 项目归属锚点（与 OKWW-GB 同时安装\n   互不误删）+ 占用保护（正在运行的影子跳过）。\n4. **不误杀**：关闭旧进程按完整路径精确匹配，不会碰恰好同名的其他软件。\n\n## 更新后要做什么\n\n什么都不用做：日常双击「启动 coco-ww (隐蔽模式)」即可，每次自动换身份。\n`-Restore` / `-Restore -Purge` 不换身份（卸框架用）。排障时可用包内 python\n运行 seed_rotator.py 加 --no-launch 参数，只换 seed 不启动。\n\n## 关于自动更新\n\n本包有软件内自动更新（v2.0.2.16 起）：「关于」页可检查更新，源在\nGitHub / CNB / AtomGit 间自动切换；个人设置（stealth.json、configs）不会被\n更新覆盖。此前\"没有自动更新\"的说法是过时文案，本版已更正。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.2.24_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包有软件内自动更新（「关于」页检查更新，源在 GitHub/CNB/AtomGit 间自动切换）；新版本也可手动下载整包覆盖。个人设置（stealth.json、configs）不会被更新覆盖。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.2.24_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.2.24_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.2.24.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.2.24/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-15T08:12:56Z",
@@ -67,7 +76,7 @@
   {
    "body": "# coco-ww-GB v2.0.2.23 发行说明\n\n换seed启动器（对标 OKWW-GB v3.8.30.24 同款功能）：\n\n1. **一次启动 = 一套全新身份**：双击包根新增的「换seed启动器.bat」代替\n   常规启动器，它会关掉上次宿主、清掉所有旧影子、换一个全新随机 seed\n   再启动——影子目录、宿主进程名、窗口名等整套中性身份每次都是新的。\n2. **旧影子删干净**：清扫复用程序内置的旧影子清理机制——结构识别不依赖\n   seed（旧 seed 的影子照样认得出）+ 项目归属锚点（与 OKWW-GB 同时安装\n   互不误删）+ 占用保护（正在运行的影子跳过）；启动器本身每次启动还会\n   再清一遍兜底。\n3. **不误杀**：关闭旧进程按完整路径精确匹配，不会碰恰好同名的其他软件。\n\n## 更新后要做什么\n\n什么都不用做：日常双击「启动 coco-ww (隐蔽模式)」身份保持稳定；想要\n每次启动都换身份的，把「换seed启动器.bat」设为常用入口即可。排障时给\n它加 --no-launch 参数可以只换 seed 不启动。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.2.23_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包**没有自动更新**（本地维护分支不适合让上游更新覆盖本地改动），出新版本需要手动下载替换。只是修 bug 的小版本可以先用着，不必每次都换。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.2.23_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.2.23_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.2.23.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.2.23/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-15T05:07:23Z",
@@ -76,7 +85,7 @@
   {
    "body": "# coco-ww-GB v2.0.2.22 发行说明\n\n第二轮进程身份强化（对标 OKWW-GB 同款改进，四项）：\n\n1. **图标也不漏了**：上次把进程名换成了系统身份，这次把图标也换——\n   Explorer / 任务管理器 / Alt+Tab 里不再出现 Python 双蛇徽标；程序窗口\n   图标换成通用中性图标。\n2. **崩溃不留底细**：程序真崩溃时 Windows 可能留下含完整模块路径表的\n   dump 文件和错误报告，每次启动自动清理属于本程序的条目。\n3. **群体特征打散**：窗口中性名扩到 108 种、影子目录位置扩到 12 个\n   （全部是用户级正常位置），每套安装的组合都不一样，\"大家的进程长得\n   一模一样\"这个群体特征没有了。\n4. **自检更全面**：图标一致性纳入启动自检（共 13 项）；宿主正在运行时\n   图标替换延迟到下次启动，该项记 pending，不再打断启动。\n\n## 更新后要做什么\n\n什么都不用做：下次双击「启动 coco-ww (隐蔽模式)」，图标替换和位置迁移\n自动完成。\n\n## 要不要更新\n\n建议更新：窗口图标是最直观的暴露面。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.2.22_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包**没有自动更新**（本地维护分支不适合让上游更新覆盖本地改动），出新版本需要手动下载替换。只是修 bug 的小版本可以先用着，不必每次都换。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.2.22_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.2.22_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.2.22.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.2.22/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-14T17:43:42Z",
@@ -85,7 +94,7 @@
   {
    "body": "# coco-ww-GB v2.0.2.21 发行说明\n\n进程身份与窗口信息强化（对标 OKWW-GB 同款改进，四项）：\n\n1. **任务管理器不再显示 \"Python\"**：影子宿主 exe 的版本资源换成系统\n   控制台宿主（conhost）的身份，进程名显示为「控制台窗口主机」。这是\n   最显眼的排查面收敛。\n2. **窗口标题带版本号也收敛**：标题里出现产品名或版本号（例如\n   `Recorder v2.0.2.21`）一律换成中性名。以前只拦产品关键词，版本号\n   与 Release 一字不差、可搜索关联，这次一并堵上。\n3. **Defender 排除项自动加**：每次双击「启动 coco-ww (隐蔽模式)」，\n   启动脚本自动把影子目录加进 Defender 排除项（仅 Defender；火绒/360\n   等第三方杀软仍需手动加）。\n4. **自检更可靠**：巡检组件坏掉时不再静默（静默等于主窗口标题裸奔）。\n\n## 更新后要做什么\n\n- 什么都不用做：下次双击隐蔽模式启动器，宿主 exe 中性化自动完成；\n- 建议顺手看一眼 Defender 排除项里有没有 `%LOCALAPPDATA%\\Programs`\n  下的影子目录（新启动脚本会自动加；软件内更新拿不到新启动脚本的\n  存量用户建议手动加一次，或整包重装）。\n\n## 要不要更新\n\n建议更新：进程名和窗口标题是最容易被看到的两个面。\n",
    "manifest": "manifests/v2.0.2.21.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.2.21/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-14T15:44:22Z",
@@ -94,7 +103,7 @@
   {
    "body": "启动自动检查的延迟从 15 秒压缩到 8 秒（弹窗来得更快）。\n\n## 要不要更新\n\n已在 v2.0.2.19 的可以不急；建议更新让弹窗更及时。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.2.20_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包**没有自动更新**（本地维护分支不适合让上游更新覆盖本地改动），出新版本需要手动下载替换。只是修 bug 的小版本可以先用着，不必每次都换。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.2.20_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.2.20_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.2.20.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.2.20/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-13T19:20:45Z",
@@ -103,7 +112,7 @@
   {
    "body": "v2.0.2.18 的体验增强版。\n\n- **启动自动检查更新**（延迟 15 秒，不打断使用）：发现新版本 → 提示带「去更新」\n  按钮，点击跳到「关于」页一键更新；没有新版本也会提示\"已是最新版本\"。\n\n## 要不要更新\n\n建议更新：不用再手动点检查更新了。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.2.19_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包**没有自动更新**（本地维护分支不适合让上游更新覆盖本地改动），出新版本需要手动下载替换。只是修 bug 的小版本可以先用着，不必每次都换。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.2.19_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.2.19_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.2.19.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.2.19/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-13T17:03:05Z",
@@ -112,7 +121,7 @@
   {
    "body": "v2.0.2.17 的更新体验增强版。\n\n- 「应用更新」卡片新增**更新源下拉框**：自动 / GitHub / jsDelivr / CNB（腾讯）/ AtomGit，\n  选中写进安装目录的 `update-settings.json`，下载与版本索引都会优先走所选源，\n  连不上自动换下一个；\n- 下载源新增 **AtomGit raw** 镜像（与 GitHub/jsDelivr 内容逐字节一致）。\n\n## 要不要更新\n\n已在 v2.0.2.16+ 的建议更新：以后连不上 GitHub 时可以直接在界面里指定国内源。\n",
    "manifest": "manifests/v2.0.2.18.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.2.18/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-13T11:43:52Z",
@@ -121,7 +130,7 @@
   {
    "body": "本版与 v2.0.2.16 功能完全相同，只修正文档与说明文字。\n\n## 改了什么说明\n\n- README 的「更新策略」等表述更正为：软件内一键更新已恢复，更新源指向本项目仓库\n  与 CNB 镜像，不会被上游内容冲掉；\n- 手动更新写清两种方法：**原地覆盖**（推荐，个人数据不在更新包里不会被覆盖）与\n  新目录安装；\n- 交流 QQ 群 1132126687 写进 README 与 首次使用；\n- AtomGit 镜像地址随用户名统一改为 Moore-king。\n\n## 要不要更新\n\n已在 v2.0.2.16 的可以不更新；本版只是让包内文档和仓库完全一致。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.2.17_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包**没有自动更新**（本地维护分支不适合让上游更新覆盖本地改动），出新版本需要手动下载替换。只是修 bug 的小版本可以先用着，不必每次都换。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.2.17_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.2.17_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.2.17.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.2.17/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-13T09:20:47Z",
@@ -130,7 +139,7 @@
   {
    "body": "本版恢复**软件内自动更新**：以后出新版本不用再手动换包，「关于」页直接检查更新。\n\n## 更新入口回来了，但源换了\n\n- 更新源从上游 wk321425/coco-ww 改指本项目 **Moore-king/coco-ww-GB**：隐蔽层、队伍\n  工坊补丁、`config.py` 的工坊开关都在更新清单里，更新只会把它们换成这里发布的新版，\n  不会被上游内容冲掉。\n- 新增 CNB（腾讯）镜像源：GitHub raw / jsDelivr / CNB 三路自动切换，国内连得上哪个用哪个。\n\n## 你的数据不会被更新碰掉\n\n- `stealth.json`（只属于你这台机器的伪装名 seed）和 `configs/` 个人设置不参与更新。\n\n## 边界说明\n\n- 运行时 `python/` 目录不参与在线更新（上游设计如此）：哪一版换了运行环境，程序会\n  明确提示你到 Release 页下载完整包。\n- 从 git 源码仓库运行的开发环境不出现更新卡片（开发机更新器保持禁用）。\n\n## 要不要更新\n\n已经在用 v2.0.2.15 的**建议更新一次**：本版之后就能软件内更新了，不用再手动换包。\n\n---\n\n## 下载与使用\n\n1. 在本页下载最新的压缩包 `coco-ww-GB_v2.0.2.16_share.zip`。\n2. 解压到**纯英文路径**（例如 `D:\\coco-ww-GB`），先读一遍 `首次使用.txt`，再双击 `启动 coco-ww (隐蔽模式).bat`。启动器会自动提权、核对运行环境并跑一遍预检。\n3. 本包**没有自动更新**（本地维护分支不适合让上游更新覆盖本地改动），出新版本需要手动下载替换。只是修 bug 的小版本可以先用着，不必每次都换。\n\n## 关于 `.sha256` 文件\n\n`coco-ww-GB_v2.0.2.16_share.zip.sha256` 是**校验文件**，里面记录着压缩包的标准 SHA256 值，用来确认下载的文件完整、没损坏、也没被掉包。核对方法：在压缩包所在文件夹打开 PowerShell，执行\n\n```\ncertutil -hashfile coco-ww-GB_v2.0.2.16_share.zip SHA256\n```\n\n把输出的那串值和 `.sha256` 文件里的内容对比，一致就说明下载没问题。",
    "manifest": "manifests/v2.0.2.16.json",
-   "manifest_ref": "6093d9806f7e76857f5fb81936b1e409d866bee4",
+   "manifest_ref": "e810643cc985ad00ebc9cdb25003eb7bfb1b8d9a",
    "manifest_url": "https://github.com/Moore-king/coco-ww-GB/releases/download/v2.0.2.16/update-manifest.json",
    "prerelease": false,
    "published_at": "2026-12-12T17:28:38Z",
