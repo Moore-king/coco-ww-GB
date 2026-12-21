@@ -610,29 +610,299 @@ def _is_in_use(path: str) -> bool:
 
 
 def _remove_shadow(path: str) -> bool:
-    """只删影子目录本身，不跟随 junction（_drop_entry 用 rmdir 删链接）。
+    """只删影子目录本身，不跟随 junction（rmdir 删链接，不删目标）。
 
-    先删文件再摘联接：宿主 exe 还在运行时第一步就会失败并原样退出。
+    先删文件再摘联接：如果宿主 exe 还在运行，第一步就会失败并原样退出，
+    不会出现“门摘了、房间还在跑”的半残状态。
     """
+    # 2026-12-21 v2.0.6.01 真机修复（移植自 OKWW-GB v3.8.37）：删除顺序必须保证
+    # "身份标记最后删"。旧版先删全部文件——宿主 exe 被镜像锁住时中途失败，
+    # owner.txt/python312.dll/stealth_shadow.txt 已经没了 → 目录变成清扫认不出的
+    # 无名尸：击杀链、后续重试、下次启动清扫全部失效，只能等重启。
+    # 现在：先删普通文件 → 摘联接 → 最后删身份标记 → rmdir；任何一步
+    # 失败都会留下完整指纹供认领。
+    markers = {"owner.txt", "python312.dll", "stealth_shadow.txt"}
+
+    def _try_unlink(full: str) -> bool:
+        """删除单个文件。FileNotFound = 已被并发清理掉 = 视为成功；其余
+        OSError（AccessDenied 等）才是真失败——2026-12-21 真机修复：重删
+        时对已消失的文件报 ENOENT 曾被当成失败整体中止，导致"明明杀掉了
+        宿主还把影子挪去排队"。"""
+        try:
+            os.unlink(full)
+            return True
+        except FileNotFoundError:
+            return True
+        except OSError:
+            raise
+
     try:
         entries = list(os.scandir(path))
         for entry in entries:
-            if entry.is_file(follow_symlinks=False):
-                os.unlink(entry.path)
+            if entry.is_file(follow_symlinks=False) \
+                    and entry.name.lower() not in markers:
+                _try_unlink(entry.path)
         # 链接目录必须走 _drop_entry（rmdir 优先）：rmtree 会顺着 junction 把目标删掉。
         for entry in entries:
             if os.path.lexists(entry.path) and (entry.is_dir(follow_symlinks=False)
                                                 or _is_reparse(entry.path)):
-                _drop_entry(entry.path)
-        os.rmdir(path)
+                try:
+                    _drop_entry(entry.path)
+                except FileNotFoundError:
+                    pass
+        for entry in entries:
+            if os.path.lexists(entry.path) and entry.is_file(follow_symlinks=False):
+                _try_unlink(entry.path)
+        try:
+            os.rmdir(path)
+        except FileNotFoundError:
+            pass  # 目录已被并发清理掉 = 成功
         return True
     except OSError as error:
         logger.debug("cannot remove shadow %s: %s", path, error)
         return False
 
 
+_BROWSER_EXE_NAMES = ("msedge.exe", "chrome.exe", "chromium.exe", "msedgewebview2.exe")
+
+
+def _kill_stale_browser(path: str) -> bool:
+    """上一会话遗留的浏览器子进程还占着影子目录时，定点清掉再重删。
+
+    playwright 拉起的 msedge/chrome 会继承运行时进程的工作目录（影子里），
+    进程活着时整个影子目录都删不掉——而 _is_in_use 只探测影子里 exe 的映像
+    占用，探不到这种"目录被别的进程当工作目录握着"的占用。只杀命令行带
+    本项目 user-data 标记（cache\\playwright，playwright 持久上下文必带）
+    的浏览器实例；用户自己开的浏览器命令行没有这个标记，绝不受影响。
+    """
+    if os.name != "nt":
+        return False
+    try:
+        import psutil
+    except Exception:  # noqa: BLE001
+        return False
+    killed = 0
+    for proc in psutil.process_iter(["name", "cmdline"]):
+        try:
+            name = (proc.info.get("name") or "").lower()
+            if name not in _BROWSER_EXE_NAMES[:3]:
+                continue
+            cmdline = " ".join(proc.info.get("cmdline") or [])
+            if "cache" not in cmdline or "playwright" not in cmdline:
+                continue
+            proc.kill()
+            killed += 1
+        except Exception:  # noqa: BLE001
+            continue
+    if killed:
+        logger.info("shadow cleanup killed %d leftover browser process(es)", killed)
+        import time
+        time.sleep(1.5)
+    return killed > 0
+
+
+def _kill_cwd_holders(path: str, current_root: str | None = None) -> bool:
+    """.58: CWD 占用的通用清杀——不止浏览器。
+
+    .57 只杀浏览器进程名，覆盖不了别的本项目进程把工作目录留旧影子里的情况
+    （宿主/运行时残留、用户在影子目录里开过 cmd 等）。这里改为按"CWD 在影子
+    内 + 进程身份可确认归属"定点清杀：
+      · exe 路径在 current_root（本项目安装根）下 → 是本项目自己的进程；
+      · 进程名是浏览器内核 → 只有 CWD 恰好落在影子目录里才可能是本项目的
+        遗留（用户自己开的浏览器 CWD 绝不会在影子里）。
+    exe 查不到、身份确认不了的进程一律不杀；explorer/杀软/索引服务天然不在
+    名单内。杀完等 1.5 秒让句柄释放。
+    """
+    if os.name != "nt":
+        return False
+    try:
+        import psutil
+    except Exception:  # noqa: BLE001
+        return False
+    root = ""
+    if current_root:
+        root = os.path.normcase(os.path.realpath(current_root))
+    target = os.path.normcase(os.path.realpath(path))
+    # 2026-12-21 修复（移植自 OKWW-GB v3.8.37）：宿主 exe 本来就住在影子目录里
+    # （AppData 伪装目录），旧版只认"exe 在安装根下"的占用者 → 旧宿主进程杀不掉
+    # → 目录永远删不掉 → 每次启动套一层 .stale 名。exe 落在目标目录内同样视为
+    # 本项目进程。
+    target_norm = os.path.normcase(os.path.abspath(path))
+    me = os.getpid()
+    killed = 0
+    victims = []
+    for proc in psutil.process_iter(["name", "pid", "exe", "cwd"]):
+        try:
+            if proc.info.get("pid") == me:
+                continue
+            # 2026-12-21 v3.8.37 真机修复：扫描门必须同时看 exe 与 cwd——
+            # 旧宿主进程 exe 就住在影子里但 CWD 在别处（如 System32），旧门
+            # 在这里直接 continue，上午的"exe 在目标目录内"判定根本没机会
+            # 执行 → 宿主杀不掉 → 影子删不掉（真机 16:44 复现）。
+            exe = os.path.normcase(os.path.abspath(proc.info.get("exe") or "")) \
+                if proc.info.get("exe") else ""
+            exe_in_target = bool(exe) and exe.startswith(target_norm + os.sep)
+            cwd = proc.info.get("cwd") or ""
+            cwd_in_target = bool(cwd) and os.path.normcase(
+                os.path.realpath(cwd)).startswith(target)
+            if not (exe_in_target or cwd_in_target):
+                continue
+            name = (proc.info.get("name") or "").lower()
+            ours = exe_in_target or (bool(root) and bool(exe) and exe.startswith(root))
+            browser = name in _BROWSER_EXE_NAMES
+            if not (ours or browser):
+                continue
+            victims.append(proc)
+            try:
+                proc.kill()
+            except psutil.AccessDenied:
+                # 杀不动（权限/保护）→ taskkill /F /T 树杀升级（本启动器已提权）
+                import subprocess
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.info.get("pid"))],
+                               capture_output=True)
+            killed += 1
+            logger.warning("shadow cleanup killed cwd holder: %s(pid=%s, exe=%s)",
+                           name, proc.info.get("pid"), exe or "<unknown>")
+        except Exception:  # noqa: BLE001
+            continue
+    if killed:
+        # 2026-12-21 v3.8.37 真机修复：kill 是异步的，固定睡 1.5 秒不够——
+        # 内核还没释放 exe 镜像锁就重删，依然失败 → 白白挪开排队。
+        # 必须等进程真正退出（wait_procs 最长 10 秒）再返回重删。
+        import time
+        try:
+            psutil.wait_procs(victims, timeout=10)
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(1.0)
+    return killed > 0
+
+
+def _move_aside_stale(path: str) -> str:
+    """删不掉又不值得硬杀的顽固影子：改名腾位 + 登记重启删除。
+
+    Windows 上目录里有打开的句柄不拦"改名"（句柄跟着目录走仍然有效），拦的
+    是"删除"；所以改名几乎总能成功——旧影子从此不挡道，重启时由系统按登记
+    （MoveFileEx DELAY_UNTIL_REBOOT，启动器提权后可用）删掉。改名后的目录
+    结构原样（python312.dll + app 联接还在），下次清扫仍能认出并重试删除。
+
+    返回改名后的新路径；改名失败（一般是 CWD 占用没杀干净）时对原路径尽力
+    登记重启删除并返回空串——原目录此刻可能已被 _remove_shadow 删空，结构
+    指纹没了，下次清扫认不出，只有重启删除能兜底。
+    """
+    if os.name != "nt":
+        return ""
+    # 2026-12-21 优化（维护者拍板）：已是 .stale- 排队名的目录不再套娃改名。
+    # 它首次改名时已登记重启删除，锁定中的目录改不改名都删不掉，再挪一层
+    # 只会让名字链越滚越长（真机表现即"旧影子名字越套越长"）。确保登记后
+    # 原样返回，由重启统一清空。
+    if ".stale-" in os.path.basename(path):
+        try:
+            import ctypes
+            scheduled = bool(ctypes.windll.kernel32.MoveFileExW(path, None, 0x4))
+        except Exception:  # noqa: BLE001
+            scheduled = False
+        logger.warning("shadow stale already queued for reboot deletion%s: %s",
+                       " (re-registered)" if scheduled else " (schedule failed, retry next start)",
+                       path)
+        return path
+    base = f"{path}.stale-{int(__import__('time').time())}"
+    target = base
+    counter = 1
+    while os.path.lexists(target):
+        target = f"{base}-{counter}"
+        counter += 1
+    moved = False
+    try:
+        os.rename(path, target)
+        moved = True
+    except OSError as error:
+        logger.debug("cannot move aside shadow %s: %s", path, error)
+    scheduled = False
+    try:
+        import ctypes
+        # 0x4 = MOVEFILE_DELAY_UNTIL_REBOOT：目标传 None 即"重启时删除"。
+        # 非管理员会失败——无妨，下次启动清扫还会重试删除改名后的目录。
+        scheduled = bool(ctypes.windll.kernel32.MoveFileExW(
+            target if moved else path, None, 0x4))
+    except Exception:  # noqa: BLE001
+        pass
+    if moved:
+        logger.warning("shadow stubborn, moved aside%s: %s -> %s",
+                       " (deletion scheduled at reboot)" if scheduled else "",
+                       path, target)
+        return target
+    logger.warning("shadow stubborn, could not even rename %s; deletion "
+                   "scheduled at reboot: %s", path, "yes" if scheduled else "no")
+    return ""
+
+
+def _is_our_stale(path: str) -> bool:
+    """.58: 被改名腾位的目录（<名>.stale-<时间戳>[-N]）还是不是本项目的。
+
+    改名腾位由本模块执行、名字模式固定；再叠加 owner.txt 归属校验双保险，
+    绝不误认别的软件的目录。半途删空的结构指纹可能已经没了，所以改名目录
+    单独认领——它们本来就已登记重启删除，这里只是让下次清扫还能再试一次。
+
+    2026-12-21 修复（移植自 OKWW-GB v3.8.37）：支持多层套娃链
+    （.stale-A.stale-B…）。旧版只认单层（partition 后 tail.split("-") 超 2 段
+    即拒绝），套娃两次以上的影子永远不被清扫重试，只能等重启删除——真机表现
+    即"旧影子一直删不掉"。现在从右往左逐层剥壳：每层必须是
+    .stale-<数字>[-<数字>]，剥完剩下的残根非空即认，再叠加 owner 校验。
+    """
+    name = os.path.basename(path)
+    if ".stale-" not in name:
+        return False
+    stem = name
+    peeled = False
+    while True:
+        head, sep, tail = stem.rpartition(".stale-")
+        if not sep or not tail:
+            break
+        parts = tail.split("-")
+        if not (parts and parts[0].isdigit()):
+            break
+        if len(parts) > 2 or (len(parts) == 2 and not parts[1].isdigit()):
+            break
+        stem = head
+        peeled = True
+    if not peeled or not stem:
+        return False
+    return _owner(path) == SHADOW_OWNER
+
+
+def _log_holders(path: str) -> None:
+    """删除失败时把"谁占着目录"写进日志，下次排查不用猜。"""
+    if os.name != "nt":
+        return
+    try:
+        import psutil
+    except Exception:  # noqa: BLE001
+        return
+    target = os.path.normcase(os.path.realpath(path))
+    holders = []
+    for proc in psutil.process_iter(["name", "pid", "cwd"]):
+        try:
+            cwd = proc.info.get("cwd") or ""
+            if cwd and os.path.normcase(os.path.realpath(cwd)).startswith(target):
+                holders.append(f"{proc.info.get('name')}(pid={proc.info.get('pid')})")
+        except Exception:  # noqa: BLE001
+            continue
+    if holders:
+        logger.warning("shadow dir still held by (cwd): %s", ", ".join(holders[:10]))
+    else:
+        # 没有任何进程把 CWD 放在影子里 → 占用的是"打开的句柄"（浏览器 profile
+        # 锁文件/杀软扫描/索引服务等），psutil 探不到。日志里说明这一点，并提示
+        # 改名腾位也失败了（走到这里说明 rename 都被拦，一般是 CWD 占用未被
+        # 杀干净或目录句柄被独占）。
+        logger.warning("shadow dir still locked but no cwd holder found; "
+                       "likely an open file handle (browser profile lock / antivirus "
+                       "/ indexer), and rename-aside failed too")
+
+
 def cleanup_orphans(current_root: str | None = None, current_app: str | None = None,
-                    parents=None, dry_run: bool = False, force: bool = False) -> list[str]:
+                    parents=None, dry_run: bool = False, force: bool = False,
+                    moved: list[str] | None = None) -> list[str]:
     """清理两类旧影子，且只动确定属于本项目的。
 
     1. 孤儿：app 联接指向的安装已不存在；
@@ -660,7 +930,7 @@ def cleanup_orphans(current_root: str | None = None, current_app: str | None = N
             path = entry.path
             if keep and os.path.normcase(os.path.realpath(path)) == keep:
                 continue
-            if not _looks_like_shadow(path):
+            if not _looks_like_shadow(path) and not _is_our_stale(path):
                 continue
             target = _app_target(path)
             owned = _belongs_to_us(path, target, current_app)
@@ -685,17 +955,38 @@ def cleanup_orphans(current_root: str | None = None, current_app: str | None = N
                 continue
             if _remove_shadow(path):
                 removed.append(path)
+            elif _kill_stale_browser(path) and _remove_shadow(path):
+                # .57: 遗留浏览器子进程占着目录（CWD 继承）→ 定点清掉后重删一次
+                removed.append(path)
+            elif _kill_cwd_holders(path, current_root) and _remove_shadow(path):
+                # .58: 任意本项目进程 / 浏览器内核进程的 CWD 占用 → 清掉后重删
+                removed.append(path)
             else:
-                failed.append(path)
+                # .58: 句柄类占用删不动 → 改名腾位 + 登记重启删除
+                # 2026-12-21：挪开前先把占用者打进日志，控制台可见"为什么删不掉"
+                _log_holders(path)
+                aside = _move_aside_stale(path)
+                if aside:
+                    if moved is not None:
+                        moved.append(aside)
+                    else:
+                        removed.append(aside)
+                else:
+                    _log_holders(path)
+                    failed.append(path)
     if failed:
         logger.warning("shadow cleanup could not remove: %s", failed)
+    # 2026-12-21（维护者拍板，移植自 OKWW-GB）：清扫结束汇报总账——"删没删"一眼可见
+    logger.warning("shadow cleanup summary: 已删 %d / 运行中跳过 %d / 排队等重启 %d / 失败 %d",
+                   len(removed), len(skipped or []), len(moved or []), len(failed or []))
     return removed
 
 
 def cleanup_others(current_root: str, current_app: str | None = None,
                    dry_run: bool = False, parents=None,
                    skipped: list[str] | None = None,
-                   failed: list[str] | None = None) -> list[str]:
+                   failed: list[str] | None = None,
+                   moved: list[str] | None = None) -> list[str]:
     """删除除当前影子外、属于本项目的所有影子（旧包还在也删）。
 
     启动器每次启动都会跑它：换包（删旧目录解压新包 / 新包直接覆盖）之后双击启动器，
@@ -721,7 +1012,7 @@ def cleanup_others(current_root: str, current_app: str | None = None,
             path = entry.path
             if os.path.normcase(os.path.realpath(path)) == keep:
                 continue
-            if not _looks_like_shadow(path):
+            if not _looks_like_shadow(path) and not _is_our_stale(path):
                 continue
             if not _belongs_to_us(path, _app_target(path), current_app):
                 continue
@@ -733,10 +1024,30 @@ def cleanup_others(current_root: str, current_app: str | None = None,
                 continue
             if _remove_shadow(path):
                 removed.append(path)
+            elif _kill_stale_browser(path) and _remove_shadow(path):
+                # .57: 遗留浏览器子进程占着目录（CWD 继承）→ 定点清掉后重删一次
+                removed.append(path)
+            elif _kill_cwd_holders(path, current_root) and _remove_shadow(path):
+                # .58: 任意本项目进程 / 浏览器内核进程的 CWD 占用 → 清掉后重删
+                removed.append(path)
             else:
-                failed.append(path)
+                # .58: 句柄类占用删不动 → 改名腾位 + 登记重启删除
+                # 2026-12-21：挪开前先把占用者打进日志，控制台可见"为什么删不掉"
+                _log_holders(path)
+                aside = _move_aside_stale(path)
+                if aside:
+                    if moved is not None:
+                        moved.append(aside)
+                    else:
+                        removed.append(aside)
+                else:
+                    _log_holders(path)
+                    failed.append(path)
     if failed:
         logger.warning("shadow cleanup could not remove: %s", failed)
+    # 2026-12-21（维护者拍板，移植自 OKWW-GB）：清扫结束汇报总账——"删没删"一眼可见
+    logger.warning("shadow cleanup summary: 已删 %d / 运行中跳过 %d / 排队等重启 %d / 失败 %d",
+                   len(removed), len(skipped or []), len(moved or []), len(failed or []))
     return removed
 
 

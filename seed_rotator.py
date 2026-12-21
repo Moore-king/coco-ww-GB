@@ -14,7 +14,9 @@ coco 的更新清单从 zip 实际内容生成，本文件随包自带，更新�
   [2/3] 清扫本项目所有旧影子运行时——复用 stealthfw.cleanup_others：
         结构识别（不依赖 seed）+ owner.txt hex 锚点（与 OKWW-GB 共存
         互不误删）+ junction 只删链接不删目标 + 正在运行的影子自动跳过。
-        stealthfw 不可用时退回只删 stealth_shadow.txt 记录的那一个；
+        删不掉的（句柄类占用）改名腾位并登记重启删除，不再原地堵路；
+        结束时汇报总账（已删/排队/跳过/失败）。stealthfw 不可用时退回
+        只删 stealth_shadow.txt 记录的那一个；
   [3/3] 生成 32 位 hex 新 seed 写入 stealth.json（其余键原样保留）。
 """
 
@@ -76,7 +78,21 @@ def _kill_previous(exe_path: str) -> None:
             except psutil.Error:
                 pass
         _gone, alive = psutil.wait_procs(victims, timeout=10)
-        print("        已退出" if not alive else "        部分进程未退出，继续执行")
+        if alive:
+            # 2026-12-21 v2.0.6.01 真机修复（移植自 OKWW-GB v3.8.37）：第一轮
+            # kill 不掉（权限/杀软延迟/终止中卡住）时不能就此放弃——宿主活着
+            # 则其 exe 镜像锁住整个旧影子目录，本启清算"删不掉"。升级
+            # taskkill /F /T 树杀再等。
+            import subprocess
+            for proc in alive:
+                try:
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                                   capture_output=True, creationflags=CREATION_FLAGS)
+                except OSError:
+                    pass
+            _gone2, alive = psutil.wait_procs(alive, timeout=15)
+        print("        已退出" if not alive else
+              "        部分进程未退出(可能被杀软保护)：旧影子本次会排队等重启删，下次启动再补刀")
         return
     # 降级：按映像名（影子宿主名随机派生，全局误杀概率极低）
     subprocess.run(["taskkill", "/F", "/IM", exe_name],
@@ -129,23 +145,28 @@ def _sweep_old_shadows() -> None:
         return
     skipped: list[str] = []
     failed: list[str] = []
+    moved: list[str] = []
     try:
         removed = shadow_module.cleanup_others(
             INSTALL_ROOT, current_app=INSTALL_ROOT,
-            skipped=skipped, failed=failed)
+            skipped=skipped, failed=failed, moved=moved)
     except Exception as error:  # noqa: BLE001 - 降级不拦启动
         print(f"        清扫异常（{error}），退回定点删除")
         _delete_recorded_shadow(_read_shadow_exe())
         return
-    if removed:
-        for path in removed:
-            print(f"        已删除: {path}")
-    else:
+    for path in removed:
+        print(f"        已删除: {path}")
+    for path in moved:
+        print(f"        删不掉，已改名腾位（重启后自动删除）: {path}")
+    if not (removed or moved or failed or skipped):
         print("        没有旧影子")
     for path in skipped:
         print(f"        正在运行，已跳过: {path}")
     for path in failed:
         print(f"        删除失败，下次启动再试: {path}")
+    # 2026-12-21（维护者拍板）：启动日志末尾汇总总账——"删没删"一眼可见
+    print(f"        汇总：已删 {len(removed)} 个 / 排队 {len(moved)} 个"
+          f"（重启自动清）/ 运行中跳过 {len(skipped)} 个 / 失败 {len(failed)} 个")
 
 
 def _generate_new_seed() -> None:
