@@ -55,6 +55,18 @@
    "base_sha1": "14704f9364754cd0a7fc80c4f13c0e1043e2eacd",
    "patched_sha1": "295f01fcad023f02cfd6275298a22bd759be496d",
    "note": "GB 加密发行形态(§18, 与 OKWW 同族): calculate_md5 文件缺失时回退 _enc_boot.digest_path(容器 blob 指纹)——防御性移植（coco 当前无 ok_import 插件不触发，但框架代码对称）(2026-12-21 新增登记)"
+  },
+  {
+   "path": "src/char/CustomCharLoader.py",
+   "base_sha1": "e04390c580abd4089dbb93830639a337374071db",
+   "patched_sha1": "5455e3584a7ea2b5d262facdde1143a526427c5a",
+   "note": "GB 加密发行形态(2026-12-21, §18 与 OKWW 同族): read_builtin_char_code 经 inspect.getsourcefile 按磁盘路径读内置角色源码, 容器化后磁盘无文件 → OSError 时回退 _enc_boot.read_source_any (补丁当日因疏漏未登记, 本轮补记; base=上游 v2.0.6, 与 v2.0.4 同内容)"
+  },
+  {
+   "path": "ok/ui/qt/tasks/EditTaskTab.py",
+   "base_sha1": "ee036acfa054a78039f0209bf171604e312668d1",
+   "patched_sha1": "594ed92e4aa1ce5135ef9de91525b2de6a0a6fb8",
+   "note": "GB 加密发行形态(2026-12-21, §18 与 OKWW 同族): 复制内置任务按磁盘路径读源码, 容器化后缺失 → _enc_boot.read_source_any 回退, 复制出明文用户任务副本 (补丁当日因疏漏未登记, 本轮补记; base=上游 v2.0.6, 与 v2.0.4 同内容)"
   }
  ]
 }
