@@ -51,6 +51,10 @@ def package_leak(name: str) -> bool:
         return True
     if rel in ZIP_BAD_EXACT:
         return True
+    # 加密发行形态（§18）：包根引导文件 _enc_boot.pyc 是预期明文产物，
+    # 只有这一个 .pyc 合法（其余 .pyc 仍按泄漏处理）
+    if rel == "_enc_boot.pyc":
+        return False
     if "__pycache__" in rel or rel.endswith(".pyc"):
         return True
     if any(rel.startswith(part) for part in EMPTY_RUNTIME_DIRS):
@@ -135,7 +139,9 @@ def main() -> int:
         # .23 的第二个「换seed启动器.bat」已被维护者否决删除。
         check("根目录启动器白名单（仅一个）",
               root_bats == ["coco-ww-GB/启动 coco-ww (隐蔽模式).bat"], str(root_bats))
-        for need in ("首次使用.txt", "NOTICE.md", "LICENSE.txt", "config.py", "stealthfw/adapters.py"):
+        # 加密发行形态（§18）：业务代码在 cocoww.enc 容器里，磁盘只有 stub + 引导
+        for need in ("首次使用.txt", "NOTICE.md", "LICENSE.txt", "config.py",
+                     "cocoww.enc", "_enc_boot.pyc", "stealthfw/__init__.py"):
             check(f"含 {need}", f"coco-ww-GB/{need}" in names)
         leaked = [n for n in names if package_leak(n)]
         check("包内无开发文件/本机文件", not leaked, ", ".join(leaked[:6]))
