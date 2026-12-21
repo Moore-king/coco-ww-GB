@@ -1,0 +1,479 @@
+{
+ "format": 1,
+ "version": "v2.0.6.03",
+ "commit": "b307f083b96f808cb0338cbfd00ad2d71a231cf5",
+ "files": {
+  "CHANGELOG.md": {
+   "sha256": "1b696acf80eecaded6a6caf56aca5a0c84bdad15304e88ae0e2328667bf021d6",
+   "size": 35373
+  },
+  "LICENSE.txt": {
+   "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+   "size": 34523
+  },
+  "NOTICE.md": {
+   "sha256": "1abe721f7445335f6d0749bedbc4fc118f503314d2aec078b1da5db024eb3e81",
+   "size": 3814
+  },
+  "README.md": {
+   "sha256": "d799191417e66fcf71c4e26cecd5693186a4e59c2b3355c6795715aae9a8b9b4",
+   "size": 13281
+  },
+  "_enc_boot.pyc": {
+   "sha256": "c4a81a6e0cc1631059e68e466a5037fe3b4c24ec12213f91b96fae1344267061",
+   "size": 13796
+  },
+  "cocoww.enc": {
+   "sha256": "e16915a77b8f2e702084e2938a467a395175c44005d848ca6866bb1c18aa89c4",
+   "size": 12788315
+  },
+  "config.py": {
+   "sha256": "1c01e66fc04bbec4ce52d6a178299b05b1e4d8077d84c09fdb4dee926eac996f",
+   "size": 14163
+  },
+  "docs/banner.png": {
+   "sha256": "19616592fb13beb21855d7c16b99799cb08f0fa13646903144d48ccb4e5b633f",
+   "size": 65719
+  },
+  "docs/角色操作笔记.md": {
+   "sha256": "6ee08345fb4ee96fd149e17987b00099435149aa9fffab6b291ad7ebb4ad409f",
+   "size": 10417
+  },
+  "i18n/es_ES/LC_MESSAGES/ok.mo": {
+   "sha256": "f507a2c79250e590efb24c733cb964d86e25aadfea4719d2626cd1852d2c4854",
+   "size": 56380
+  },
+  "i18n/es_ES/LC_MESSAGES/ok.po": {
+   "sha256": "b04bcafafaf80edf3da8eb8d9bbddc5bf1ac30d97c6e621b5ca0dcbd3a97730e",
+   "size": 61130
+  },
+  "i18n/ja_JP/LC_MESSAGES/ok.mo": {
+   "sha256": "28de6bd4be9e2735b43f06e9a5626d1968442989b120fc9f51cd2f8d15c29b52",
+   "size": 63601
+  },
+  "i18n/ja_JP/LC_MESSAGES/ok.po": {
+   "sha256": "9f1407e45b98c3925adc545349292a4e14d15a97b30a5799146be006f5244f9e",
+   "size": 67853
+  },
+  "i18n/ko_KR/LC_MESSAGES/ok.mo": {
+   "sha256": "0b8b437f190a40494ec3f34fd6fdbb6ee0b2318f1cfe66948a807793037729b4",
+   "size": 60282
+  },
+  "i18n/ko_KR/LC_MESSAGES/ok.po": {
+   "sha256": "8689252c110735cac7282f1bd08dddac95b37017bd816e2681a4467588fd5424",
+   "size": 63846
+  },
+  "i18n/zh_CN/LC_MESSAGES/ok.mo": {
+   "sha256": "ee535dd7c97fdc6fe5caaad622c3a3bb7f61281da7906331d05af48531aeb272",
+   "size": 55650
+  },
+  "i18n/zh_CN/LC_MESSAGES/ok.po": {
+   "sha256": "1cc58d17c8d4468f7119bc9422c6db6e02105755b5cfc7650bd83159aad7ee31",
+   "size": 59258
+  },
+  "i18n/zh_TW/LC_MESSAGES/ok.mo": {
+   "sha256": "85db64747e08c7a4d53f670c87b4ad6d6e6fa7c283d4323b71773c6df77b837b",
+   "size": 58439
+  },
+  "i18n/zh_TW/LC_MESSAGES/ok.po": {
+   "sha256": "c303c7dc780bb0d54de98f03eb1cd65743accaeafe8955e47e5e9ab291f3b68e",
+   "size": 62262
+  },
+  "icons/icon.ico": {
+   "sha256": "4107527ca29b680e29469264b76140534ad73ca62637db3584600ba7dde79a69",
+   "size": 167614
+  },
+  "icons/icon.png": {
+   "sha256": "c3d3e943b7a35ac8be71733c6cca9d073e554da85a290c377932002e6b61bd5c",
+   "size": 110320
+  },
+  "icons/qq_group.png": {
+   "sha256": "1b2a6ce484fb1ab665074959fba7c3050dc8aed10dc7534573b50ee8fa56aa92",
+   "size": 49696
+  },
+  "icons/tasks/README.md": {
+   "sha256": "8330e1a662f69788f0e925f84f1bff5a2e0e720ff749edf631e83c3c499e9ed4",
+   "size": 2600
+  },
+  "icons/tasks/boss.png": {
+   "sha256": "8dce20ed80fa4cad07b8dea93d69263becec0e20d676cd07311f40ed18ff69ba",
+   "size": 11620
+  },
+  "icons/tasks/category-all.png": {
+   "sha256": "47ba60b3392767598bd9771752d73eeba8798c5ac6e88d4bde371f634805c7b2",
+   "size": 5019
+  },
+  "icons/tasks/category-daily.png": {
+   "sha256": "b74a8a2fd8312ebd697ea7de706708404070b79a9ac35dfc85a373e1c8b8eedf",
+   "size": 6774
+  },
+  "icons/tasks/category-echo.png": {
+   "sha256": "ad56c3a80ca6a8fe7da109a915871b98ddc5a55ee3f67b813055d162cea910be",
+   "size": 4919
+  },
+  "icons/tasks/category-onetime.png": {
+   "sha256": "59888dcc22d239bd5e338b6f0fbc10557401721ff30c59adc78478b9b25e504a",
+   "size": 3708
+  },
+  "icons/tasks/category-trigger.png": {
+   "sha256": "6ca328338746b44a949282255ab9c1849c88214a06f8d4bc6e8af476e3ccb016",
+   "size": 781
+  },
+  "icons/tasks/combat.png": {
+   "sha256": "9eb189be0a6dff69fbf27db246cee7166166c80149588d6944addeec771e0e40",
+   "size": 2527
+  },
+  "icons/tasks/daily.png": {
+   "sha256": "198b634ea9e164ef31fe927d4a321e49e08786decb9d9a0bfe9b658555d2bfc9",
+   "size": 2303
+  },
+  "icons/tasks/diagnosis.png": {
+   "sha256": "e0999b695ec3ac823c0d166c73e5a472ed0668fd222a49bb93a20efbe5f58d1f",
+   "size": 1454
+  },
+  "icons/tasks/echo-tuning.png": {
+   "sha256": "ffc43a354985711dd5dbe175e4d6f191cc020c854c9a1c672b824aad704978de",
+   "size": 2786
+  },
+  "icons/tasks/echo-upgrade.png": {
+   "sha256": "bc361fa947f9f6f17e2b3e8bb731e0480efb816562f4eaa03b9ac575ee77ca92",
+   "size": 2653
+  },
+  "icons/tasks/fast-travel.png": {
+   "sha256": "04bfd2a986f1396ad1d94ed93255afdae0bb25cf92a1544fd5829945888fc72e",
+   "size": 2261
+  },
+  "icons/tasks/forgery.png": {
+   "sha256": "39c150311ecc54dbdfb40ff6ae39463434dc7f62363c4b273fd9db2ca835a46e",
+   "size": 2849
+  },
+  "icons/tasks/garden.png": {
+   "sha256": "ee9a4d16707f4f10edc755563c72a2eb47db0dbce7f4945e827365f417094e76",
+   "size": 6707
+  },
+  "icons/tasks/login.svg": {
+   "sha256": "b82cb99291b27b20c5f644d7d0384ec71e63f57ccb89742da6eb17bc81ad3630",
+   "size": 183
+  },
+  "icons/tasks/map.png": {
+   "sha256": "28422c346f9645e50cd064cc79e6943369773a3ab33f08c0d739156de720a0d9",
+   "size": 9047
+  },
+  "icons/tasks/multi-account.png": {
+   "sha256": "534cd409b8b4cc9f73df16334a1b2d1fc8a251a74ca6ea2d67c556a603cc3bcd",
+   "size": 5631
+  },
+  "icons/tasks/nightmare.png": {
+   "sha256": "3e66fbe1dda705a94c9fe31da612e31332ab33fcf049f703f89cf1f6cf9e121f",
+   "size": 2840
+  },
+  "icons/tasks/pickup.png": {
+   "sha256": "88d32556dcc77e89e3cc6f091e79f3cacf028d7b743fbd25d6324e7e61758deb",
+   "size": 6814
+  },
+  "icons/tasks/settings.png": {
+   "sha256": "435237d7372c42b0f5bef8cab0d00b8db6eb422135babac8e856ef90b3c7f488",
+   "size": 4881
+  },
+  "icons/tasks/simulation.png": {
+   "sha256": "02b18999f96faed5774123bbb51b6b18962748ab219b85e0feef33aa61c5ee7d",
+   "size": 3077
+  },
+  "icons/tasks/skip-dialog.svg": {
+   "sha256": "499d8649ace5a56c97b89bbed8b5b589fa55698c021c4fb44ef7a06b54da2f20",
+   "size": 168
+  },
+  "icons/tasks/sources.json": {
+   "sha256": "16966aa2f3eeff8b25d606c4b1b38954809b5d4720414b77ddebd8ff972fab58",
+   "size": 11171
+  },
+  "icons/tasks/synthesis.png": {
+   "sha256": "ab023a3bef644155b974502cdc2b6971ff652fd60a0b82ad2a6b07fac52649ac",
+   "size": 9256
+  },
+  "icons/tasks/tacet-elimination.png": {
+   "sha256": "8e884b904fcc54b99aae25be1fe00b2847ff7ba18cbfbc8a6b6f01608c591de6",
+   "size": 6604
+  },
+  "icons/tasks/tacet.png": {
+   "sha256": "57ad0483e94dcd522698e03383dcc7bf9eb65a078ef2cc4c63a98cf10ed59bc9",
+   "size": 3083
+  },
+  "main.py": {
+   "sha256": "bf7e59dc37bc56ddb5f8e2850612a47186eddd0cd0b0f4d05004a332d8677ad7",
+   "size": 135
+  },
+  "ok/LICENSE.txt": {
+   "sha256": "31d615200438b02fb695b86b72b02c8054c5d93837aabc84701b3b44453dc57e",
+   "size": 3017
+  },
+  "ok/__init__.py": {
+   "sha256": "67ee071083f11c419100f74fc6ca927babfc196cd586ce952cb359219b9c3898",
+   "size": 52
+  },
+  "ok/agent_resources/.agents/skills/develop/SKILL.md": {
+   "sha256": "0f5bff87bb967c4938d79fa217e62326044dbc4829855cd4b212257cf2839ac0",
+   "size": 9789
+  },
+  "ok/agent_resources/.agents/skills/develop/agents/openai.yaml": {
+   "sha256": "eba93614556cd84a7245c24499a1ac3e025985fa35e5c5cc7366aabf7cf52477",
+   "size": 316
+  },
+  "ok/agent_resources/.agents/skills/develop/references/windows-input.md": {
+   "sha256": "e722d31fb3047ad097523030a0880911f00ac005b12f718426a105fa4bd89844",
+   "size": 5576
+  },
+  "ok/agent_resources/.agents/skills/generate-templates/SKILL.md": {
+   "sha256": "3ad38ed59ce9043f2f2667ea10c2ed8247c461cab59685b618cdfe3befb52dd3",
+   "size": 11377
+  },
+  "ok/agent_resources/.agents/skills/reload-tasks/SKILL.md": {
+   "sha256": "db5347278779f99697fd96889ffea28799c6efe90533f78b2b51178bed309a2b",
+   "size": 3851
+  },
+  "ok/agent_resources/.agents/skills/reload-tasks/agents/openai.yaml": {
+   "sha256": "465f2bc8e740b809b4fba615764470146912c6af00644bb56e071ca0eb0bc369",
+   "size": 271
+  },
+  "ok/agent_resources/.agents/skills/setup-env/SKILL.md": {
+   "sha256": "980c8d12f62369c64d2395fac3fe4b62644fa6bff5c3f0b318ae2eda12df4767",
+   "size": 7081
+  },
+  "ok/agent_resources/.agents/skills/setup-env/agents/openai.yaml": {
+   "sha256": "2ba521f997136c9f1ec5dcf85e5c1e0cc3b21d284777ff19a6c26d6be1ad706c",
+   "size": 256
+  },
+  "ok/agent_resources/.agents/skills/setup-env/assets/ok-script-develop/SKILL.md": {
+   "sha256": "6fa867616919477cb980f7ba6a628711d28f7d1702e3efee6b098708016d272b",
+   "size": 4558
+  },
+  "ok/agent_resources/.agents/skills/setup-project/SKILL.md": {
+   "sha256": "22b05a6564c8b9f7b1c24a7f85b9d7618c4ef4251992150931eb15399ce03261",
+   "size": 9448
+  },
+  "ok/agent_resources/.agents/skills/setup-project/agents/openai.yaml": {
+   "sha256": "9014539161a8b6ce6cc3134a2b6d18b7da0eb3ae027e30449fb2a9f355e50b62",
+   "size": 250
+  },
+  "ok/agent_resources/.agents/skills/use_venv/SKILL.md": {
+   "sha256": "6519e4915143dcfff9d178267a270f321f007142fd1221e5fd46d6b507099906",
+   "size": 1388
+  },
+  "ok/agent_resources/.agents/skills/write-test/SKILL.md": {
+   "sha256": "b68bea4cd547e1099f7c13880ed51c8290d451f8e64c8abaf95702d92d6bb213",
+   "size": 7728
+  },
+  "ok/agent_resources/.agents/skills/write-test/agents/openai.yaml": {
+   "sha256": "32c99748de3ac458c82b068b9fed6642cce5bdc911d2678e9a0351f3f2c53578",
+   "size": 133
+  },
+  "ok/agent_resources/docs/agent-setup.md": {
+   "sha256": "636eb8034ae56658de43bd1145e9c5fc7a03a21136c59d45ddd650eae280fe68",
+   "size": 6579
+  },
+  "ok/agent_resources/docs/feature-crops.md": {
+   "sha256": "d4372df8e77db2e5d90eb36b1096069d3ac6f15e4011986776abd967b6c51843",
+   "size": 6237
+  },
+  "ok/agent_resources/docs/mcp.md": {
+   "sha256": "832f488c618430f6b46fbee44e9837cabfe83b1719edfd840d353f7422f4b16a",
+   "size": 18388
+  },
+  "ok/assets/default-icon.png": {
+   "sha256": "53d63fb5a4661960596066009f1c3590d678e5959463f3c43cdcec81d23b5ff3",
+   "size": 1109
+  },
+  "ok/third_party/opencc_LICENSE.txt": {
+   "sha256": "b534e465949558eec2597b04f5092b5e161236a68dfbfd04d547592ac3964308",
+   "size": 9165
+  },
+  "ok/ui/qt/i18n/en_US.qm": {
+   "sha256": "d8038299be833e2b27c25acdc2b85a503d859240fb54b6304ebc693b7d19dd4d",
+   "size": 95101
+  },
+  "ok/ui/qt/i18n/en_US.ts": {
+   "sha256": "94567da283a25ea3e1954f7ca518503d60512d0d69bd8d87913370f7efba76f8",
+   "size": 142562
+  },
+  "ok/ui/qt/i18n/es_ES.qm": {
+   "sha256": "2dc1f0126afec00d575f20cc7ef1caad6a11d653491680d1b07803cc7698eb2b",
+   "size": 105603
+  },
+  "ok/ui/qt/i18n/es_ES.ts": {
+   "sha256": "31c9d50a708feb3b31e87024e566405a97fbdc619b28d636c17bffea1d056652",
+   "size": 148371
+  },
+  "ok/ui/qt/i18n/ja_JP.qm": {
+   "sha256": "1fdbf9771268d3bfc22012759f5b076f2b942a82a0d0ae7a601c2647e568aec1",
+   "size": 80516
+  },
+  "ok/ui/qt/i18n/ja_JP.ts": {
+   "sha256": "757609d8567b483b463badb586774d516ce9b907cf5cfa30bf8ebd41ec0e022e",
+   "size": 153516
+  },
+  "ok/ui/qt/i18n/ko_KR.qm": {
+   "sha256": "4b4a455ce57353a63a2fe7561150b3151f9bdaa3db7f29cca139703d24501fdb",
+   "size": 79270
+  },
+  "ok/ui/qt/i18n/ko_KR.ts": {
+   "sha256": "85d8fab1d22a3e41f8257de1ff3b86fcc695949dfd7051250798ea6980ac0e1f",
+   "size": 148174
+  },
+  "ok/ui/qt/i18n/zh_CN.qm": {
+   "sha256": "d19a7e5f42026698ffc6889b460e2a8172d6ff32ed32142f510bce42f7f895de",
+   "size": 71762
+  },
+  "ok/ui/qt/i18n/zh_CN.ts": {
+   "sha256": "b331bb76f2ba216553baebf83f95317f6f4ce74ce1acb4d74351857115831776",
+   "size": 142021
+  },
+  "ok/ui/qt/i18n/zh_TW.qm": {
+   "sha256": "bf7787d09d679997f829b2cdb870e8e792bc36c92b04174be28397306c51c5f4",
+   "size": 72166
+  },
+  "ok/ui/qt/i18n/zh_TW.ts": {
+   "sha256": "ddea118c532d6ae935fa0d94f183f8648434aa3db8db02499f33fb6501f4ac61",
+   "size": 143031
+  },
+  "ok/ui/qt/qss/dark/card.qss": {
+   "sha256": "e7d184818734358467e8bf50a92f2642fecdaeb4d44b54b76d852c5089b9e5b9",
+   "size": 339
+  },
+  "ok/ui/qt/qss/dark/discord.svg": {
+   "sha256": "79c8826207f2e01c5c1ab3294ae4a04733f5f9a3b4e6c6bf5ffb659991b121d4",
+   "size": 2001
+  },
+  "ok/ui/qt/qss/dark/heart.svg": {
+   "sha256": "feb5598720455a7bf48a83825395e5859c5575dc97b2ee57f76059e7313e5242",
+   "size": 508
+  },
+  "ok/ui/qt/qss/dark/message_window.qss": {
+   "sha256": "d339677b7a5ea184ef18d9f071d53a79d36596144ee51614746e4d1e9adf4cc7",
+   "size": 739
+  },
+  "ok/ui/qt/qss/dark/setting_interface.qss": {
+   "sha256": "104fce14ff7dfdcba42eb8a09cf179fa05a0b70bb667735e7fa84fb93690a0b8",
+   "size": 269
+  },
+  "ok/ui/qt/qss/dark/status_bar.qss": {
+   "sha256": "eb5fc84da541fc8721d3385a3bed8bf1a9d3c8ae7dae12eb653eee584c41a437",
+   "size": 484
+  },
+  "ok/ui/qt/qss/dark/stop.svg": {
+   "sha256": "61001857784819dda8862fef00666f4457dcbee00fbb1c677746f01646f6e00f",
+   "size": 780
+  },
+  "ok/ui/qt/qss/dark/tab.qss": {
+   "sha256": "a45055ed0d4f4e122f7e11f01838e4a9c3fc175f942b17dfdf32b7c5eb646ded",
+   "size": 1651
+  },
+  "ok/ui/qt/qss/light/card.qss": {
+   "sha256": "7e3fe3f345ab9bf12de2214fa35bb82e2dbb18135c57b933b1054e5fd5e8017c",
+   "size": 334
+  },
+  "ok/ui/qt/qss/light/discord.svg": {
+   "sha256": "79c8826207f2e01c5c1ab3294ae4a04733f5f9a3b4e6c6bf5ffb659991b121d4",
+   "size": 2001
+  },
+  "ok/ui/qt/qss/light/heart.svg": {
+   "sha256": "feb5598720455a7bf48a83825395e5859c5575dc97b2ee57f76059e7313e5242",
+   "size": 508
+  },
+  "ok/ui/qt/qss/light/message_window.qss": {
+   "sha256": "0775b35ebce3a1c81d0914dc6cd8de44820ec144abe3ee4265498bff15ccb84b",
+   "size": 666
+  },
+  "ok/ui/qt/qss/light/setting_interface.qss": {
+   "sha256": "6550c5ec6f7c47e72ca67e2b9e56a909dc155b3ea2ac62ec8dbb7a928ec2aef9",
+   "size": 249
+  },
+  "ok/ui/qt/qss/light/status_bar.qss": {
+   "sha256": "bbe6e8ea00334a76ec002123e4465775cc86eee6ebbf2fa509abde42660eacb6",
+   "size": 346
+  },
+  "ok/ui/qt/qss/light/stop.svg": {
+   "sha256": "787017259d1b55a98300b303fadda466a21c30d130ee632cebd5d39acc1a64a5",
+   "size": 780
+  },
+  "ok/ui/qt/qss/light/tab.qss": {
+   "sha256": "882f21a86d97c94602742b7952398f54bbf9372e06507fa3985e4409c5d19f26",
+   "size": 1546
+  },
+  "ok/ui/qt/qt.qrc": {
+   "sha256": "a7ee69596689a098dbef4b7aae5ec7eaf65f03085e1577888ee2c564ad7fbb3e",
+   "size": 233
+  },
+  "ok/ui/web/static/app.js": {
+   "sha256": "4de5d42089555f7b849c73a5ff6f56d9c8c6478628848e4fcf9fb3c05fb56cd9",
+   "size": 136891
+  },
+  "ok/ui/web/static/chunk-fluent.js": {
+   "sha256": "352d917f7fab843ba2966d26c91bda9bc998ca57c1f8483c2a6dac5f19af83f4",
+   "size": 344959
+  },
+  "ok/ui/web/static/chunk-react.js": {
+   "sha256": "0943df9f77ec79c107cf7cc49dd880148ee6561a64efe22b717274fd241c8c5c",
+   "size": 192982
+  },
+  "ok/ui/web/static/index.css": {
+   "sha256": "b32c7a8498fb9bfec116225f4037747a54badc36ba1ca91ae9c6c4628c348506",
+   "size": 47075
+  },
+  "ok/ui/web/static/index.html": {
+   "sha256": "2d13965da134cae6e4b7172377d9d6a4c1995d4677d48c8a8df770d4de4a6798",
+   "size": 675
+  },
+  "pyappify/__init__.py": {
+   "sha256": "72c25f7accdb32e07baace30fdc46a082b47f188cb59968e8613bd3faf4aa88d",
+   "size": 24656
+  },
+  "pyappify/apply_update.py": {
+   "sha256": "43044089bd24194c71199c5d6c32a9e322d0d4e19c7d274343060431c1c8cdf2",
+   "size": 6168
+  },
+  "pyproject.toml": {
+   "sha256": "ee7a41a2d8d208094a0b4010576f84178e7537ba0e70acea78e2141550a92338",
+   "size": 1408
+  },
+  "requirements.txt": {
+   "sha256": "2691bc06a3604f75c3d8988796444cc14c69c03401d6338dd3632fd6e614440a",
+   "size": 3023
+  },
+  "seed_rotator.py": {
+   "sha256": "dd1ed117606a9c075a3bb0d77f6b262a6b57e36f6a2816621678f6f2d68bafd7",
+   "size": 10105
+  },
+  "src/__init__.py": {
+   "sha256": "67ee071083f11c419100f74fc6ca927babfc196cd586ce952cb359219b9c3898",
+   "size": 52
+  },
+  "src/combat/MacroKit.py": {
+   "sha256": "072938148e9ce1808733cc32c12d267eb9d4e79a635a027e7231e6283f43d0b2",
+   "size": 78038
+  },
+  "src/endgame/axis_overrides.json": {
+   "sha256": "68302574c6c01bfa7c7f13db3797d4b5e667713a74e60e7a01a7f21dbc29d57b",
+   "size": 1417
+  },
+  "stealth_main.py": {
+   "sha256": "7f47a8b75825b0b54e5116102a72039a86ff688540be5ee64c8a0576d8a06bdc",
+   "size": 1263
+  },
+  "stealth_run.ps1": {
+   "sha256": "5c01e31fa251305e408865fcb94a7461ef38e006079ec12f840f25fb0ef7f95c",
+   "size": 9875
+  },
+  "stealthfw/__init__.py": {
+   "sha256": "67ee071083f11c419100f74fc6ca927babfc196cd586ce952cb359219b9c3898",
+   "size": 52
+  },
+  "启动 coco-ww (隐蔽模式).bat": {
+   "sha256": "f1086b609f4ceb115116c0e1f86ca027da86c0c15d3e8805ae14d2260cf642ad",
+   "size": 896
+  },
+  "首次使用.txt": {
+   "sha256": "b158926dd2150a17d81e6e0b66268fdc0297f14835b2638d110b81f42e95a8eb",
+   "size": 13390
+  }
+ }
+}
