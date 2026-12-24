@@ -1,8 +1,6 @@
 # NOTICE — coco-ww-GB 的来源、修改与授权
 
-> **维护状态（2026-12-24）**：本项目已停止更新，不再发布新版本。原有的战斗 / 打本能力
-> 转由 OKWW-GB 的插件 [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle)
-> 持续适配维护；本仓库仅作历史版本存档。
+> **已停更（2026-12-24）**：不再更新。请改用 [OKWW-GB](https://github.com/Moore-king/OKWW-GB) 的插件 [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle)。
 
 本整合包（下称“本包”）不是独立作品，由下列组件组合而成。分发本包时，请连同本文件与
 `LICENSE.txt` 一并保留。

@@ -1,7 +1,6 @@
 # 已知问题与限制
 
-> **项目状态（2026-12-24）**：coco-ww-GB 已停更，下面列出的限制不再修复。
-> 后续请使用 OKWW-GB + [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle) 插件。
+> **已停更（2026-12-24）**：不再更新。
 
 ## 隐蔽层的边界（不是 bug，是原理限制）
 
