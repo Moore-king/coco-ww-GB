@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        > ⚠️ 本项目已停更（2026-12-24），issue 不再处理。请改用 OKWW-GB + ok_coco_battle 插件并到对应仓库反馈。
+        > ⚠️ 本项目已停更（2026-12-24），不看 Issue/PR、不接受 PR。请改用 OKWW-GB + ok_coco_battle 插件并到对应仓库反馈。
 
         提之前请先看包内 `首次使用.txt` 的「常见问题」，很多是管理员权限、杀软拦截或路径带中文导致的。
 

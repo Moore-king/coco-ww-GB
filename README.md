@@ -1,7 +1,7 @@
 <div align="center">
 
 > ⚠️ **本项目已停更（2026-12-24）**
-> coco-ww-GB 不再发布新版本、不再处理问题反馈。coco 的战斗 / 打本能力已改为
+> coco-ww-GB 不再发布新版本，**不接受 PR，也不会查看 Issue / PR**。coco 的战斗 / 打本能力已改为
 > [OKWW-GB](https://github.com/Moore-king/OKWW-GB) 的插件
 > [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle) 持续适配更新，
 > 请移步使用。已发布版本仍可下载，但不再维护。
@@ -30,7 +30,7 @@
 ## 停更说明与替代方案
 
 coco-ww-GB 已于 **2026-12-24** 停止更新（最后一个版本为 v2.0.6.03），不再发布新包、
-不再修复问题、不再同步上游。原「自动战斗 / 刷 4C 声骸 / 自动打本（深塔·矩阵·海墟）/ 跑轴复盘」
+不再修复问题、不再同步上游，也不接受 PR、不查看 Issue/PR。原「自动战斗 / 刷 4C 声骸 / 自动打本（深塔·矩阵·海墟）/ 跑轴复盘」
 能力已迁到 **OKWW-GB 的插件 ok_coco_battle**，由它继续适配 OKWW-GB 宿主并持续更新：
 
 - [OKWW-GB](https://github.com/Moore-king/OKWW-GB)：鸣潮 ok-ww 便携整合包（宿主，持续更新）；
@@ -209,7 +209,7 @@ coco-ww-GB 版本 = <上游 coco-ww 版本>.<两位修订位>
 ## 反馈与更新
 
 - **下载**：整包只在 [Releases](https://github.com/Moore-king/coco-ww-GB/releases) 发布，没有其他下载渠道；软件内有自动更新（见上文「更新策略」，从本项目仓库 / CNB / AtomGit 拉）。**项目已停更，不再有新版本。**
-- **反馈问题**：本仓库 Issue 不再处理；请到 [OKWW-GB](https://github.com/Moore-king/OKWW-GB/issues) 或 [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle/issues) 反馈。
+- **反馈问题**：本仓库 **不查看 Issue/PR、不接受 PR**；请到 [OKWW-GB](https://github.com/Moore-king/OKWW-GB/issues) 或 [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle/issues) 反馈。
 - **更新日志**：[CHANGELOG.md](CHANGELOG.md)，每个版本改了什么、版本号怎么排都在里面。
 - **上游动向**：本仓库不再同步上游；引擎侧跟随 [wk321425/coco-ww](https://github.com/wk321425/coco-ww) 的更新转由 ok_coco_battle 插件承接。
 
