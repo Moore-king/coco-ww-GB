@@ -2,6 +2,11 @@
 
 coco-ww-GB = coco-ww 上游原版 + stealthfw 隐蔽层 + 本项目的集成修复。
 
+> **项目状态（2026-12-24）**：本项目已停止更新（停更），不再发布新版本；最后版本为
+> **v2.0.6.03**。原有战斗 / 打本能力已由 OKWW-GB 的插件
+> [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle) 承接并持续适配更新，
+> 请改用 **OKWW-GB + ok_coco_battle 插件**（宿主：https://github.com/Moore-king/OKWW-GB）。
+
 ## 版本号规则
 
 ```

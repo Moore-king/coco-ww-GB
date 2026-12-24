@@ -1,3 +1,8 @@
+2026-12-24 停更（维护者决定）：coco-ww-GB 不再发布新版本，之后 coco 的战斗/打本能力作为
+OKWW-GB 的插件 ok_coco_battle 持续适配更新。本轮只改文档（README/首次使用/NOTICE/CHANGELOG/
+KNOWN-ISSUES/PACKAGE 顶部加停更公告与替代方案），代码、版本号（最后版本 v2.0.6.03）、
+打包与更新索引一概不动；本仓库转为历史版本存档，问题反馈转 OKWW-GB / ok_coco_battle。
+
 2026-12-20 v2.0.4.00（上游同步 coco-ww v2.0.3→v2.0.4）：维护者用自动更新把上游目录升到
 v2.0.4（tag 当日刚发、官方说明未出）。全量 diff（LF 归一、排除用户数据/自有层）：变更 33/
 新增 8/上游删除 2(.gitattributes/ISSUE_TEMPLATE 不跟删)。采纳 32 文件；config.py 手动合并

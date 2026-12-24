@@ -1,5 +1,11 @@
 <div align="center">
 
+> ⚠️ **本项目已停更（2026-12-24）**
+> coco-ww-GB 不再发布新版本、不再处理问题反馈。coco 的战斗 / 打本能力已改为
+> [OKWW-GB](https://github.com/Moore-king/OKWW-GB) 的插件
+> [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle) 持续适配更新，
+> 请移步使用。已发布版本仍可下载，但不再维护。
+
 > 💬 **交流 QQ 群：1132126687** —— 问题反馈、更新公告、使用交流，欢迎加入
   <img src="docs/banner.png" width="100%" alt="coco-ww-GB"/>
   <p>
@@ -21,9 +27,22 @@
   </p>
 </div>
 
+## 停更说明与替代方案
+
+coco-ww-GB 已于 **2026-12-24** 停止更新（最后一个版本为 v2.0.6.03），不再发布新包、
+不再修复问题、不再同步上游。原「自动战斗 / 刷 4C 声骸 / 自动打本（深塔·矩阵·海墟）/ 跑轴复盘」
+能力已迁到 **OKWW-GB 的插件 ok_coco_battle**，由它继续适配 OKWW-GB 宿主并持续更新：
+
+- [OKWW-GB](https://github.com/Moore-king/OKWW-GB)：鸣潮 ok-ww 便携整合包（宿主，持续更新）；
+- [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle)：把 coco 的战斗引擎与
+  打本体系以插件形式接入 OKWW-GB，宿主文件零改动。
+
+请改用 **OKWW-GB + ok_coco_battle 插件**：OKWW-GB 发行包已内置该插件，在「插件管理」
+页启用即可（队伍数据包与安装说明见 ok_coco_battle 仓库 README）。本仓库仅作历史版本存档。
+
 ## 这是什么
 
-本仓库不是从零写的工具，而是 [wk321425/coco-ww](https://github.com/wk321425/coco-ww) 的**本地维护分支**。
+本仓库不是从零写的工具，而是 [wk321425/coco-ww](https://github.com/wk321425/coco-ww) 的**本地维护分支**（已停更，见上方说明）。
 
 **鸣潮自动化工具 coco-ww 的便携整合包**：自带 Python 运行时、队伍工坊，以及一层让程序不像 coco-ww 的运行时处理。解压到英文目录、双击一个 bat 就能用，不写注册表，不依赖你电脑上已装的 coco-ww。
 
@@ -105,6 +124,9 @@ python\pythonw.exe -X utf8 main.py
 
 ## 更新策略
 
+> 本项目已停更（2026-12-24）：以下更新机制只存在于最后发布的 v2.0.6.03 及之前版本，
+> 不会再有新版本可更，请改用 OKWW-GB + ok_coco_battle 插件。
+
 - **软件内一键更新（v2.0.2.16 起默认）**：「关于」页检查更新 → 逐文件 sha256 校验
   下载 → 程序退出后自动换文件并重启；下载在 GitHub / CNB / AtomGit 间自动切换。
 - 手动更新两种方法（自动更新不可用时）：**原地覆盖**——退出程序，新版解压覆盖到
@@ -158,7 +180,7 @@ python\python.exe tools\publish_release.py      # 发布正文取 docs\release-n
 ```
 
 发版说明写在 `docs\release-notes\<版本>.md`（面向用户的干净措辞，不含内部实现细节）；
-`check_release_ready.py` 会对发行说明与 dist 保留策略（最近 4 版）做硬检查。
+`check_release_ready.py` 会对发行说明与 dist 保留策略做硬检查。
 
 打包以 `git ls-files` 为白名单，另加 `python/` 运行时；剔除日志、缓存、截图、`__pycache__`、本机运行状态文件；默认关闭自动快捷方式。
 
@@ -186,10 +208,10 @@ coco-ww-GB 版本 = <上游 coco-ww 版本>.<两位修订位>
 
 ## 反馈与更新
 
-- **下载**：整包只在 [Releases](https://github.com/Moore-king/coco-ww-GB/releases) 发布，没有其他下载渠道；软件内有自动更新（见上文「更新策略」，从本项目仓库 / CNB / AtomGit 拉）。
-- **反馈问题**：[提 Issue](https://github.com/Moore-king/coco-ww-GB/issues/new/choose)，请附上：版本号（窗口标题最后一段）、复现步骤、`logs\` 下最新日志；任务报错再加跑轴记录导出的反馈包。
+- **下载**：整包只在 [Releases](https://github.com/Moore-king/coco-ww-GB/releases) 发布，没有其他下载渠道；软件内有自动更新（见上文「更新策略」，从本项目仓库 / CNB / AtomGit 拉）。**项目已停更，不再有新版本。**
+- **反馈问题**：本仓库 Issue 不再处理；请到 [OKWW-GB](https://github.com/Moore-king/OKWW-GB/issues) 或 [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle/issues) 反馈。
 - **更新日志**：[CHANGELOG.md](CHANGELOG.md)，每个版本改了什么、版本号怎么排都在里面。
-- **上游动向**：[wk321425/coco-ww](https://github.com/wk321425/coco-ww) 发新版后，本仓库按它的文件清单手动同步，不跟随自动更新。
+- **上游动向**：本仓库不再同步上游；引擎侧跟随 [wk321425/coco-ww](https://github.com/wk321425/coco-ww) 的更新转由 ok_coco_battle 插件承接。
 
 ## 免责声明
 

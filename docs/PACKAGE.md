@@ -1,5 +1,8 @@
 # 仓库与发行包的边界
 
+> **项目状态（2026-12-24）**：coco-ww-GB 已停更，本文档仅作历史存档；
+> 后续请使用 OKWW-GB + [ok_coco_battle](https://github.com/Moore-king/ok_coco_battle) 插件。
+
 两条产物的用途不同，收录规则也不同。**改完文件先看这张表，再决定它该进哪边。**
 
 ## 一、Git 仓库（github.com/Moore-king/coco-ww-GB）

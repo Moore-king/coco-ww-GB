@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: 本项目已停更 → 请使用 OKWW-GB + ok_coco_battle 插件
+    url: https://github.com/Moore-king/OKWW-GB
+    about: coco-ww-GB 已停更（2026-12-24）；战斗/打本能力由 OKWW-GB 的插件 ok_coco_battle 持续适配更新
   - name: 下载最新版
     url: https://github.com/Moore-king/coco-ww-GB/releases/latest
     about: 只从 Releases 下载整包，不要用第三方转载

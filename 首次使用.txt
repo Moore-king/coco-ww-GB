@@ -1,5 +1,18 @@
 ﻿【coco-ww-GB 首次使用】
 
+════════════════════════════════════════
+⚠️ 项目已停更（2026-12-24）
+════════════════════════════════════════
+coco-ww-GB 不再发布新版本、不再修复问题。原来的自动战斗 / 刷 4C 声骸 / 自动打本 /
+跑轴复盘能力，已改由 OKWW-GB 的插件 ok_coco_battle 持续适配更新，请改用：
+
+  宿主：https://github.com/Moore-king/OKWW-GB
+  插件：https://github.com/Moore-king/ok_coco_battle
+
+安装方法：解压 OKWW-GB 新包（已内置 ok_coco_battle），在「插件管理」页启用即可；
+队伍数据包等说明见插件仓库 README。
+本包（最后版本 v2.0.6.03）可继续使用，但不再维护、不再有更新。
+
 💬 交流 QQ 群：1132126687 —— 问题反馈、更新公告、使用交流
 
 ════════════════════════════════════════
@@ -200,5 +213,5 @@ C:\Users\你的用户名\AppData\Local）下面，不是固定在某个名字：
 ════════════════════════════════════════
 · CHANGELOG.md     —— 每个版本改了什么、版本号怎么排
 · NOTICE.md        —— 各组件来源、许可证、本项目改了什么
-· 项目主页（下载新版、更新说明、常见问题）：https://github.com/Moore-king/coco-ww-GB
+· 项目主页（历史版本、更新日志；项目已停更）：https://github.com/Moore-king/coco-ww-GB
 · 开发记录（docs\DEVLOG.md）、打包清单（docs\PACKAGE.md）在仓库里，不随包分发
